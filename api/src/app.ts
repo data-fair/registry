@@ -1,10 +1,11 @@
 import { resolve } from 'node:path'
-import { session, errorHandler, createSiteMiddleware, createSpaMiddleware } from '@data-fair/lib-express/index.js'
+import { session, errorHandler, createSiteMiddleware, createSpaMiddleware, createPingHandler } from '@data-fair/lib-express/index.js'
 import { assertReqInternal } from '@data-fair/lib-express/req-origin.js'
 import express from 'express'
 import helmet from 'helmet'
 import { uiConfig } from './ui-config.ts'
 import adminRouter from './admin/router.ts'
+import { ownChecks } from './admin/health.ts'
 import artefactsRouter from './artefacts/router.ts'
 import apiKeysRouter from './api-keys/router.ts'
 import accessGrantsRouter from './access-grants/router.ts'
@@ -47,7 +48,7 @@ app.use('/api/v1/api-keys', apiKeysRouter)
 app.use('/api/v1/access-grants', accessGrantsRouter)
 app.use('/api/v1/thumbnails', publicThumbnailsRouter)
 app.use('/api/v1/remote-registries', remoteRegistriesRouter)
-app.use('/api/ping', (req, res) => res.send('ok'))
+app.get('/api/ping', createPingHandler(ownChecks))
 
 // test_<suite>_, the prefix of a test sub-space
 const testPrefixRegexp = /^test_[a-z0-9]+(?:_[a-z0-9]+)*_$/
