@@ -41,7 +41,7 @@
   "homepage": "https://github.com/data-fair/registry#readme",
   "devDependencies": {
     "@commitlint/config-conventional": "^19.2.2",
-    "@data-fair/lib-express": "^2.1.0",
+    "@data-fair/lib-express": "^2.2.0",
     "@data-fair/lib-node": "^3.0.0",
     "@data-fair/openapi-mcp": "^0.7.0",
     "@koumoul/vjsf-compiler": "^1.2.3",
