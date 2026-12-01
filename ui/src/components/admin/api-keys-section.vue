@@ -125,16 +125,44 @@
             <td>{{ key.expiresAt ? dayjs(key.expiresAt).format('L LT') : '—' }}</td>
             <td>{{ key.lastUsedAt ? dayjs(key.lastUsedAt).format('L LT') : t('never') }}</td>
             <td class="text-right">
-              <v-btn
-                :icon="mdiDelete"
-                color="error"
-                size="small"
-                variant="text"
-                :title="t('delete')"
-                :aria-label="t('delete')"
-                :loading="deletingKeyId === key._id"
-                @click="deleteKey(key._id)"
-              />
+              <v-menu
+                :close-on-content-click="false"
+                location="start"
+              >
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    :icon="mdiDelete"
+                    :title="t('delete')"
+                    :aria-label="t('delete')"
+                    color="error"
+                    size="small"
+                    variant="text"
+                  />
+                </template>
+                <template #default="{ isActive }">
+                  <v-card
+                    :title="t('confirmDeleteTitle')"
+                    :text="t('confirmDeleteText', { name: key.name })"
+                    border
+                  >
+                    <v-card-actions>
+                      <v-spacer />
+                      <v-btn @click="isActive.value = false">
+                        {{ t('cancel') }}
+                      </v-btn>
+                      <v-btn
+                        :loading="deleteAction.loading.value"
+                        color="error"
+                        variant="flat"
+                        @click="deleteAction.execute(key._id).then(() => { isActive.value = false })"
+                      >
+                        {{ t('delete') }}
+                      </v-btn>
+                    </v-card-actions>
+                  </v-card>
+                </template>
+              </v-menu>
             </td>
           </tr>
         </tbody>
@@ -160,6 +188,9 @@ en:
   lastUsedAt: Last used
   never: Never
   delete: Delete
+  cancel: Cancel
+  confirmDeleteTitle: Delete this key?
+  confirmDeleteText: "The key \"{name}\" will be revoked: uploads using it will be refused."
 fr:
   createKey: Créer une clé de téléversement
   name: Nom
@@ -176,6 +207,9 @@ fr:
   lastUsedAt: Dernière utilisation
   never: Jamais
   delete: Supprimer
+  cancel: Annuler
+  confirmDeleteTitle: Supprimer cette clé ?
+  confirmDeleteText: "La clé « {name} » sera révoquée : les téléversements qui l'utilisent seront refusés."
 </i18n>
 
 <script setup lang="ts">
@@ -198,7 +232,6 @@ type NewKey = {
 }
 const newKey = ref<NewKey>({ name: '', allowedCategory: null, allowedNamePrefix: null, expiresAt: null })
 const createdKey = ref<string | null>(null)
-const deletingKeyId = ref<string | null>(null)
 
 const keysFetch = useFetch<{ results: any[], count: number }>(
   `${$apiPath}/v1/api-keys?type=upload`
@@ -224,13 +257,10 @@ const createAction = useAsyncAction(
   }
 )
 
-async function deleteKey (id: string) {
-  deletingKeyId.value = id
-  try {
+const deleteAction = useAsyncAction(
+  async (id: string) => {
     await $fetch(`/v1/api-keys/${id}`, { method: 'DELETE' })
     keysFetch.refresh()
-  } finally {
-    deletingKeyId.value = null
   }
-}
+)
 </script>
