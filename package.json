@@ -4,10 +4,11 @@
   "description": "A simple registry for the data-fair stack containing plugin definitions and hosting archives of versions.",
   "type": "module",
   "scripts": {
-    "test": "playwright test --project=unit --max-failures=1 && playwright test --project=api --max-failures=1 && playwright test --project=e2e --max-failures=1",
-    "test-unit": "playwright test --project=unit --max-failures=1",
-    "test-api": "playwright test --project=api --max-failures=1",
-    "test-e2e": "playwright test --project=e2e --max-failures=1",
+    "test": "playwright test",
+    "test-unit": "playwright test --project=unit",
+    "test-api": "playwright test --project=api",
+    "test-api-fast": "playwright test --project=api --max-failures=1",
+    "test-e2e": "playwright test --project=e2e",
     "lint": "eslint . && npm -w ui run lint",
     "lint-fix": "eslint --fix . && npm -w ui run lint-fix",
     "stop-dev-deps": "docker compose --profile '*' stop",
@@ -21,7 +22,7 @@
     "build-types": "mkdir -p ui/src/components/vjsf && df-build-types . --vjsf-dir ui/src/components/vjsf",
     "prepare": "husky || true",
     "check-types": "tsc && npm -w ui run check-types",
-    "quality": "npm run lint && npm run build-types && NODE_CONFIG_DIR=$PWD/api/config/ npm -w ui run build && npm run check-types && npm run test"
+    "quality": "npm run lint && npm run build-types && NODE_CONFIG_DIR=$PWD/api/config/ npm -w ui run build && npm run check-types && npm test && npm audit --omit=dev --audit-level=critical"
   },
   "repository": {
     "type": "git",
@@ -42,7 +43,7 @@
   "devDependencies": {
     "@commitlint/config-conventional": "^19.2.2",
     "@data-fair/lib-express": "^2.2.0",
-    "@data-fair/lib-node": "^3.0.0",
+    "@data-fair/lib-node": "^3.1.0",
     "@data-fair/openapi-mcp": "^0.7.0",
     "@koumoul/vjsf-compiler": "^1.2.3",
     "@playwright/test": "^1.58.2",

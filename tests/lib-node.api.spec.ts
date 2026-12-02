@@ -36,7 +36,7 @@ test.describe('lib-node-registry', () => {
     await rm(cacheDir, { recursive: true, force: true })
   })
 
-  test('downloads and extracts on first call (noarch)', async () => {
+  test('downloads and extracts on first call (noarch)', { tag: '@smoke' }, async () => {
     await uploadNpm('@test_registry_/pkg@1', { name: '@test_registry_/pkg', version: '1.0.0' })
     const admin = await superAdmin
     await admin.patch('/api/v1/artefacts/' + encodeURIComponent('@test_registry_/pkg@1'), { public: true })

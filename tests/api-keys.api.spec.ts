@@ -8,7 +8,7 @@ test.describe('API Keys', () => {
     await clean()
   })
 
-  test('superadmin can create an upload API key', async () => {
+  test('superadmin can create an upload API key', { tag: '@smoke' }, async () => {
     const ax = await superAdmin
     const res = await ax.post('/api/v1/api-keys', {
       type: 'upload',

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { anonymousAx, superAdmin } from './support/axios.ts'
 
 test.describe('Ping', () => {
-  test('should respond ok without cache', async () => {
+  test('should respond ok without cache', { tag: '@smoke' }, async () => {
     const res = await anonymousAx.get('/api/ping')
     expect(res.data).toBe('ok')
     expect(String(res.headers['cache-control'])).toContain('no-store')

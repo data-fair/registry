@@ -1,19 +1,12 @@
-# Agents
+# Registry
 
 ## Project overview
 
-Registry is a simple registry for the data-fair stack. It stores plugin definitions and hosts archives of plugin versions. It is built as a monorepo with 4 workspaces: api (Express + MongoDB), ui (Vue 3 + Vuetify), shared, and lib-node.
+Registry is the artefact registry of Data Fair, the open source data platform. It stores plugin definitions and hosts archives of plugin versions. It is built as a monorepo with 4 workspaces: api (Express + MongoDB), ui (Vue 3 + Vuetify), shared, and lib-node.
 
 ## Typing
 
 Types are managed from JSON schemas (e.g., @api/config/type/index.ts). Run `npm run build-types` after modifying a schema to regenerate types.
-
-## Quality checks
-
-  - linter: `npm run lint-fix`
-  - type checking: `npm run check-types`
-  - tests: `npm run test`
-  - all at once: `npm run quality`
 
 ## Dev environment
 
@@ -37,11 +30,7 @@ never overwritten. Production names (`MONGO_URL`, `PRIVATE_DIRECTORY_URL`, `SECR
 The UI and simple-directory are served on `http://$DEV_HOST:$NGINX_PORT`; the APIs answer directly on
 `localhost:<port>` too.
 
-- Read the logs before restarting: nodemon (api) and vite (ui) already reload on file changes.
-- Do not start, stop or restart the dev processes or containers of the user: ask.
-- Never `npm ci` / `npm install` while the env runs.
-- If a service is down, do not try to fix the infrastructure: read its logs (`dev/logs/`, or
-  `docker compose logs <service>` for a container) and report the problem to the user with the relevant lines.
+nodemon (api) and vite (ui) reload on file changes.
 
 Design specs and implementation plans are not kept in this repository; durable architecture docs live in `docs/architecture/`.
 
@@ -61,19 +50,26 @@ Dev config enables npm vulnerability scanning (`api/config/development.js`), but
 
 Tests use Playwright as a test runner with 3 project types: unit (*.unit.spec.ts), api (*.api.spec.ts), and e2e (*.e2e.spec.ts). A state setup runs before api and e2e tests; if it reports the API unavailable, see "Dev environment" above.
 
-Run all tests:
+    npm test                                         # all tests
+    npm run test-api-fast                            # api tests, stop at the first failure (iteration only)
+    npx playwright test tests/artefacts.api.spec.ts -g "upload happy path"
 
-    npm run test
+On a failure: `npx playwright show-trace test-results/<test>/trace.zip`; per-test durations of the last run are
+in `dev/logs/test-timings.json`.
 
-Run a specific test file, or a single test. Note `npm run test` is a compound `a && b && c` script, so appending a file to it only filters the *last* project (e2e) and runs the others in full — use the per-project scripts:
+Quality gates: `npm run lint` on commit; on push (`dev/pre-push.sh`) the type check, the unit tests, the
+`@smoke` api/e2e tests and the api/e2e spec files changed since `origin/main`; on a pull request and a
+release tag (`reuse-quality.yml`) lint, types, UI build, audit and the whole suite, e2e included. No nightly:
+the suite is small. `npm run quality` runs the full gate locally.
 
-    npm run test-api -- tests/artefacts.api.spec.ts
-    npm run test-api -- tests/artefacts.api.spec.ts -g "upload happy path"
-    npm run test-unit -- tests/artefacts-operations.unit.spec.ts
+The `@smoke` set (`test('...', { tag: '@smoke' }, ...)`) covers the ping, npm upload and download, upload key
+creation, the lib-node fetch, the artefacts list page and the admin page.
 
 Test sub-space: the tests own the simple-directory accounts whose ids start with `test_registry_`
 (@tests/support/sd-fixtures.ts, password `passwd`, email `<id>@test.com`), seeded through simple-directory's
 test API by `tests/global-setup.ts` and, under a lock against a second concurrent run, by `tests/state-setup.ts`.
+e2e specs log in with `goToWithAuth` of `tests/fixtures/login.ts`, a thin wrapper over the shared login
+helper `@data-fair/lib-node/playwright-login.js`.
 `DELETE /api/test-env?prefix=test_<suite>_` cleans one sub-space only (400 without a valid prefix), also through
 nginx (`/registry/api/test-env`, where a dev environment of several services cleans each one):
 
