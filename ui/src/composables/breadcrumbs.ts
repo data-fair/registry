@@ -18,7 +18,8 @@ if (inIframe) {
     window.parent.postMessage({
       breadcrumbs: value.map(item => ({
         text: item.title,
-        ...(typeof item.to === 'string' ? { to: item.to } : {})
+        // the host resolves `to` in its own router: data-fair embeds this UI under /admin/registry
+        ...(typeof item.to === 'string' ? { to: '/admin/registry' + item.to } : {})
       }))
     }, '*')
   }, { immediate: true })
