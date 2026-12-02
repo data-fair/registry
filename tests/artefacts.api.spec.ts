@@ -22,7 +22,7 @@ test.describe('Artefacts', () => {
       uploadApiKey = keyRes.data.key
     })
 
-    test('upload happy path creates an npm artefact with a single tarball', async () => {
+    test('upload happy path creates an npm artefact with a single tarball', { tag: '@smoke' }, async () => {
       const tarball = await createTestTarball({
         name: '@test_registry_df/processing-gpkg',
         version: '1.2.3',
@@ -212,7 +212,7 @@ test.describe('Artefacts', () => {
       await admin.patch('/api/v1/artefacts/' + encodeURIComponent('@test_registry_/pkg@1'), { public: true })
     })
 
-    test('GET /download returns the artefact tarball', async () => {
+    test('GET /download returns the artefact tarball', { tag: '@smoke' }, async () => {
       const admin = await superAdmin
       const res = await admin.get(
         '/api/v1/artefacts/' + encodeURIComponent('@test_registry_/pkg@1') + '/download',

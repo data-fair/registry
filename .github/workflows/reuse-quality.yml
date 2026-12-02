@@ -1,5 +1,9 @@
 name: Quality checks
 
+# The full gate: lint, types, UI build, audit and the whole unit/api/e2e suite, single worker
+# (tests share one dev env state). Used by pull requests and releases; the pre-push hook only
+# runs a light subset (dev/pre-push.sh).
+
 on:
   workflow_call:
   workflow_dispatch:
@@ -36,6 +40,30 @@ jobs:
     - name: Type-check
       run: npm run check-types
 
+    - name: Audit
+      run: npm audit --omit=dev --audit-level=critical
+
+    # only the browser binaries are cached, keyed on the installed playwright version;
+    # the system packages they need are installed on every run
+    - name: Read the playwright version
+      id: playwright
+      run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Cache playwright browsers
+      id: playwright-cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+    - name: Install playwright browser
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
+      run: npx playwright install --with-deps chromium
+
+    - name: Install playwright system dependencies
+      if: steps.playwright-cache.outputs.cache-hit == 'true'
+      run: npx playwright install-deps chromium
+
     # the build above leaves dev-setup nothing to build
     - name: Start dev dependencies
       run: npm run dev-deps
@@ -43,24 +71,27 @@ jobs:
     # the processes of npm run dev, logs in dev/logs for the upload below. Sync mirrors artefacts *from* an
     # upstream registry, so exercising it needs a second one (dev:api-upstream): same code, its own port,
     # database and data dir
-    - name: Start dev API and upstream API
+    - name: Start dev API, upstream API and UI
       run: |
         mkdir -p dev/logs
         npm run dev:api > dev/logs/api.log 2>&1 &
         npm run dev:api-upstream > dev/logs/api-upstream.log 2>&1 &
+        npm run dev:ui > dev/logs/ui.log 2>&1 &
 
-    - name: Wait for both APIs
+    - name: Wait for both APIs and the UI
       run: |
-        for p in api:$DEV_API_PORT api-upstream:$DEV_UPSTREAM_API_PORT; do
-          if ! timeout 60 bash -c "until curl -sf http://localhost:${p#*:}/api/ping >/dev/null; do sleep 1; done"; then
-            tail -n 100 dev/logs/${p%%:*}.log
+        for p in api:$DEV_API_PORT/api/ping api-upstream:$DEV_UPSTREAM_API_PORT/api/ping ui:$DEV_UI_PORT/registry/; do
+          name=${p%%:*}
+          url=http://localhost:${p#*:}
+          if ! timeout 60 bash -c "until curl -sf $url >/dev/null; do sleep 1; done"; then
+            tail -n 100 dev/logs/$name.log
             exit 1
           fi
-          echo "${p%%:*} on :${p#*:} is up"
+          echo "$name on $url is up"
         done
 
     - name: Run tests
-      run: npm run test-unit && npm run test-api
+      run: npm test
 
     - name: Containers logs
       if: failure()

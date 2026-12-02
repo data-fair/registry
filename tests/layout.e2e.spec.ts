@@ -21,7 +21,7 @@ test.beforeAll(async () => {
 test.describe('App layout (anonymous)', () => {
   // The list page emits a single artefact-count crumb so an embedding shell
   // (data-fair) does not open the Registry tab on an empty trail — see a61123d.
-  test('home page shows the artefacts list with a single count breadcrumb', async ({ page }) => {
+  test('home page shows the artefacts list with a single count breadcrumb', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/registry/')
     await expect(page.locator('header').getByText('@data-fair/registry')).toBeVisible()
     const crumbs = page.locator('.v-breadcrumbs .v-breadcrumbs-item')
@@ -63,7 +63,7 @@ test.describe('Admin layout', () => {
     await expect(page.locator('header').getByRole('link', { name: 'Administration' })).toBeVisible()
   })
 
-  test('admin page stacks the three section-tabs with titles and subtitles', async ({ page }) => {
+  test('admin page stacks the three section-tabs with titles and subtitles', { tag: '@smoke' }, async ({ page }) => {
     await page.goto('/registry/admin')
     for (const id of ['#api-keys', '#access-grants', '#remote-registries']) {
       await expect(page.locator(id)).toBeVisible()

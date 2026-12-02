@@ -12,13 +12,8 @@ npm ci
 npm run dev
 ```
 
-`npm run dev` copies `dev/default.env` to `.env` the first time (fixed ports 5850-5857; `.env` overrides
-them and is never overwritten), builds the types and the UI once, starts the containers (nginx,
-simple-directory, mongo), then the API, the upstream API and the UI in the terminal. Ctrl+C stops them.
-The UI is at `http://localhost:5850/registry/`, the process logs in `dev/logs/`.
-
-`npm run dev-deps` starts only the containers; `npm run dev:api`, `dev:api-upstream` and `dev:ui` run one
-process each, with the variables of `.env` exported.
+The UI is at `http://localhost:5850/registry/`. The dev environment (ports, processes, logs) is described in
+[AGENTS.md](AGENTS.md), "Dev environment".
 
 ## Workspaces
 
@@ -34,13 +29,13 @@ process each, with the variables of `.env` exported.
 ```bash
 npm run dev           # Start the dev environment
 
-npm run test          # Run all tests (unit, api, e2e)
-npm run test-api -- tests/artefacts.api.spec.ts  # Run a specific test file
+npm test              # Run all tests (unit, api, e2e)
+npx playwright test tests/artefacts.api.spec.ts  # Run a specific test file
 
 npm run lint-fix      # Fix linting issues
 npm run check-types   # TypeScript type checking
 npm run build-types   # Regenerate types from JSON schemas
-npm run quality       # All checks at once (lint + types + tests)
+npm run quality       # The full gate (lint, types, builds, tests, audit)
 ```
 
 ## Types

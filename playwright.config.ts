@@ -5,15 +5,20 @@ export default defineConfig({
   testDir: './tests',
   // the test accounts in simple-directory, before the spec files (which log in at import time) are loaded
   globalSetup: './tests/global-setup.ts',
+  // api and e2e tests share the dev env state (one clean wipes the whole test sub-space): one worker
   workers: 1,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
+  // a flake must not cost a full re-run
   retries: process.env.CI ? 1 : 0,
-  reporter: 'list',
+  // the json report keeps the per-test durations of the last run, used to size the smoke set;
+  // on a failure: npx playwright show-trace test-results/<test>/trace.zip
+  reporter: [['dot'], ['json', { outputFile: 'dev/logs/test-timings.json' }]],
 
   use: {
     baseURL: `http://${process.env.DEV_HOST}:${process.env.NGINX_PORT}`,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
 
   projects: [
