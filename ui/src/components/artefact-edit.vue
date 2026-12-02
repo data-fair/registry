@@ -29,25 +29,25 @@
         <div class="flex-grow-1">
           <v-file-input
             v-model="thumbnailFile"
-            accept="image/*"
             :label="artefact.thumbnail ? t('replaceFile') : t('pickFile')"
-            variant="outlined"
             :prepend-icon="mdiImage"
+            accept="image/*"
+            variant="outlined"
           />
           <v-btn
             v-if="artefact.thumbnail && !removeThumbnail"
+            :disabled="!!thumbnailFile"
             color="error"
             variant="text"
             size="small"
             class="mt-1"
-            :disabled="!!thumbnailFile"
             @click="removeThumbnail = true"
           >
             {{ t('remove') }}
           </v-btn>
           <div
             v-else-if="removeThumbnail"
-            class="text-caption text-medium-emphasis mt-1"
+            class="text-body-small text-medium-emphasis mt-1"
           >
             {{ t('removalPending') }}
             <v-btn
@@ -66,11 +66,11 @@
            editable here. -->
       <template v-if="isMirror">
         <v-alert
+          :text="t('mirroredNotice')"
           type="info"
           variant="tonal"
           density="compact"
           class="mb-4"
-          :text="t('mirroredNotice')"
         />
         <vjsf-patch-req
           :model-value="readonlyData"
@@ -89,10 +89,10 @@
     <v-card-actions>
       <v-spacer />
       <v-btn
-        color="primary"
-        variant="flat"
         :disabled="!valid || !hasDiff"
         :loading="saveAction.loading.value"
+        color="primary"
+        variant="flat"
         @click="saveAction.execute()"
       >
         {{ t('save') }}

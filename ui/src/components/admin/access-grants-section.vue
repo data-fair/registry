@@ -19,10 +19,10 @@
               :no-data-text="t('noAccounts')"
               item-title="title"
               item-value="key"
+              variant="outlined"
               return-object
               no-filter
               clearable
-              variant="outlined"
             />
           </v-col>
           <v-col
@@ -30,10 +30,10 @@
             class="d-flex align-center"
           >
             <v-btn
-              color="primary"
-              variant="flat"
               :disabled="!selectedAccount"
               :loading="grantAction.loading.value"
+              color="primary"
+              variant="flat"
               @click="grantAction.execute()"
             >
               {{ t('grant') }}
@@ -52,7 +52,7 @@
     <v-card v-else-if="grantsFetch.data.value">
       <v-card-title class="d-flex align-center ga-2">
         {{ t('existingGrants') }}
-        <span class="text-medium-emphasis text-body-2">({{ grantsFetch.data.value.count }})</span>
+        <span class="text-medium-emphasis text-body-medium">({{ grantsFetch.data.value.count }})</span>
       </v-card-title>
       <v-table density="comfortable">
         <thead>
@@ -80,15 +80,15 @@
                   >
                 </v-avatar>
                 <v-chip
-                  size="small"
                   :color="grant.account.type === 'organization' ? 'blue' : 'green'"
+                  size="small"
                 >
                   {{ t(grant.account.type === 'organization' ? 'organization' : 'user') }}
                 </v-chip>
                 <span>{{ grant.account.name || grant.account.id }}</span>
                 <span
                   v-if="grant.account.name"
-                  class="text-medium-emphasis text-body-2"
+                  class="text-medium-emphasis text-body-medium"
                 >{{ grant.account.id }}</span>
               </div>
             </td>
@@ -97,12 +97,12 @@
             <td class="text-right">
               <v-btn
                 :icon="mdiDelete"
-                color="error"
-                size="small"
-                variant="text"
                 :title="t('revoke')"
                 :aria-label="t('revoke')"
                 :loading="revokingGrantId === grant._id"
+                color="error"
+                size="small"
+                variant="text"
                 @click="revokeGrant(grant._id)"
               />
             </td>

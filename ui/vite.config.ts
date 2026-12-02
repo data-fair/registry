@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { defineConfig } from 'vite'
 import Vue from '@vitejs/plugin-vue'
-import VueRouter from 'unplugin-vue-router/vite'
+import VueRouter from 'vue-router/vite'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
@@ -9,10 +9,8 @@ import Vuetify from 'vite-plugin-vuetify'
 import microTemplate from '@data-fair/lib-utils/micro-template.js'
 import { autoImports, settingsPath } from '@data-fair/lib-vuetify/vite.js'
 import { commonjsDeps } from '@koumoul/vjsf/utils/build.js'
-import dotenv from 'dotenv'
-dotenv.config({ path: import.meta.resolve('../.env').replace('file://', '') })
 
-// the ports of .env (dev/default.env)
+// dev ports come from .env (copied from dev/default.env), checked so a missing variable never becomes NaN
 const envPort = (name: string) => {
   const port = Number(process.env[name])
   if (!Number.isInteger(port) || port <= 0) throw new Error(`missing ${name} env variable, run "npm run dev-deps" to create the .env file from dev/default.env`)
@@ -31,7 +29,7 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   resolve: {
     alias: {
-      '~': path.resolve(__dirname, 'src/')
+      '~': path.resolve(import.meta.dirname, 'src/')
     }
   },
   html: {
@@ -68,16 +66,14 @@ export default defineConfig(({ command, isPreview }) => ({
       }
     }
   ],
+  experimental: {
+    renderBuiltUrl (filename, { hostType }) {
+      if (hostType === 'html') return '{SITE_PATH}/registry/' + filename
+      return { relative: true }
+    }
+  },
   // `vite preview` also runs as `serve` and must not require the dev ports
   server: command === 'serve' && !isPreview
     ? { port: envPort('DEV_UI_PORT'), strictPort: true, hmr: { port: envPort('DEV_UI_HMR_PORT') } }
-    : undefined,
-  build: {
-    outDir: 'dist',
-    rolldownOptions: {
-      input: {
-        main: path.resolve(__dirname, 'index.html')
-      }
-    }
-  }
+    : undefined
 }))

@@ -6,13 +6,7 @@ import dfLibRecommended from '@data-fair/lib-utils/eslint/recommended.js'
 export default [
   ...dfLibRecommended,
   ...pluginVue.configs['flat/recommended'],
-  ...pluginVuetify.configs['flat/recommended'],
-  ...neostandard({ ts: true }),
-  {
-    rules: {
-      'vue/multi-word-component-names': 'off'
-    }
-  },
+  ...pluginVuetify.configs['flat/recommended-v4'],
   {
     files: ['**/*.vue'],
     languageOptions: {
@@ -21,10 +15,15 @@ export default [
       }
     }
   },
+  ...neostandard({ ts: true }),
   {
     rules: {
-      'no-undef': 'off'
+      'vue/require-default-prop': 'off',
+      'vue/multi-word-component-names': 'off',
+      'no-undef': 'off', // typescript takes care of this with autoImport support
+      'vue/block-order': ['error', { order: ['template', 'i18n', 'script', 'style'] }],
+      'vue/attributes-order': ['error', { order: ['DEFINITION', 'LIST_RENDERING', 'CONDITIONALS', 'RENDER_MODIFIERS', 'GLOBAL', ['UNIQUE', 'SLOT'], 'TWO_WAY_BINDING', 'OTHER_DIRECTIVES', 'ATTR_DYNAMIC', 'ATTR_STATIC', 'ATTR_SHORTHAND_BOOL', 'EVENTS', 'CONTENT'] }]
     }
   },
-  { ignores: ['dist/*', 'dts/*', 'src/components/vjsf/*', 'node_modules/*'] },
+  { ignores: ['dist/*', 'dts/*', 'src/components/vjsf/*'] },
 ]

@@ -54,15 +54,15 @@
     "commitlint": "^19.2.2",
     "dotenv": "^17.3.1",
     "dotenv-cli": "^11.0.0",
-    "eslint": "^9.10.0",
-    "eslint-plugin-vue": "^10.5.0",
-    "eslint-plugin-vuetify": "^2.5.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "eslint-plugin-vuetify": "^2.7.3",
     "husky": "^9.1.6",
     "jose": "^4.15.9",
-    "neostandard": "^0.12.2",
+    "neostandard": "^0.14.1",
     "nodemon": "^3.1.14",
     "pino-pretty": "^13.2.0",
-    "typescript": "~5.6.3"
+    "typescript": "^6.0.3"
   },
   "dependencies": {
     "@data-fair/lib-types-builder": "^1.14.6",

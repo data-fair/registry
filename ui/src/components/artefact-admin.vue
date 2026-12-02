@@ -9,10 +9,10 @@
         {{ t('scanTitle') }}
         <v-spacer />
         <v-btn
-          size="small"
-          variant="text"
           :prepend-icon="mdiRefresh"
           :loading="rescanAction.loading.value"
+          size="small"
+          variant="text"
           @click="rescanAction.execute()"
         >
           {{ t('rescan') }}
@@ -57,7 +57,7 @@
           >
             {{ artefact.scan.error || t('scanFailed') }}
           </v-alert>
-          <div class="text-caption mb-2">
+          <div class="text-body-small mb-2">
             {{ t('scanStatus', { status: t(`status.${artefact.scan.status}`) }) }}<template v-if="artefact.scan.finishedAt">
               — {{ dayjs(artefact.scan.finishedAt).format('L LT') }}
             </template>
@@ -117,9 +117,9 @@
       <v-card-title>{{ t('dangerZone') }}</v-card-title>
       <v-card-text>
         <v-btn
+          :loading="deleteAction.loading.value"
           color="error"
           variant="flat"
-          :loading="deleteAction.loading.value"
           @click="confirmDelete = true"
         >
           {{ t('deleteArtefact') }}
@@ -140,9 +140,9 @@
             {{ t('cancel') }}
           </v-btn>
           <v-btn
+            :loading="deleteAction.loading.value"
             color="error"
             variant="flat"
-            :loading="deleteAction.loading.value"
             @click="deleteAction.execute()"
           >
             {{ t('delete') }}

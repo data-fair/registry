@@ -12,11 +12,11 @@
       <v-spacer />
       <v-btn
         v-if="canDownload"
+        :prepend-icon="mdiDownload"
+        :href="`${$apiPath}/v1/artefacts/${encodeURIComponent(artefact._id)}/download`"
         color="primary"
         variant="flat"
         size="small"
-        :prepend-icon="mdiDownload"
-        :href="`${$apiPath}/v1/artefacts/${encodeURIComponent(artefact._id)}/download`"
       >
         {{ t('download') }}
       </v-btn>
@@ -24,7 +24,7 @@
     <v-card-text>
       <!-- One compact grid for the technical facts; the tarball / file facts
            sit here too since an artefact carries exactly one blob. -->
-      <v-row dense>
+      <v-row density="compact">
         <v-col
           v-for="field in fields"
           :key="field.label"
@@ -32,13 +32,13 @@
           sm="6"
           md="4"
         >
-          <div class="text-medium-emphasis text-caption">
+          <div class="text-medium-emphasis text-body-small">
             {{ field.label }}
           </div>
           <v-chip
             v-if="field.chip"
-            size="small"
             :color="field.chip"
+            size="small"
           >
             {{ field.value }}
           </v-chip>
