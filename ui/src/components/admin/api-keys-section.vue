@@ -80,7 +80,7 @@
         {{ t('keyCreated') }}
       </div>
       <code class="d-block pa-2 bg-surface">{{ createdKey }}</code>
-      <div class="text-body-2 mt-1">
+      <div class="text-body-medium mt-1">
         {{ t('keyWarning') }}
       </div>
     </v-alert>
@@ -94,7 +94,7 @@
     <v-card v-else-if="keysFetch.data.value">
       <v-card-title class="d-flex align-center ga-2">
         {{ t('existingKeys') }}
-        <span class="text-medium-emphasis text-body-2">({{ keysFetch.data.value.count }})</span>
+        <span class="text-medium-emphasis text-body-medium">({{ keysFetch.data.value.count }})</span>
       </v-card-title>
       <v-table density="comfortable">
         <thead>

@@ -47,7 +47,7 @@
           </v-btn>
           <div
             v-else-if="removeThumbnail"
-            class="text-caption text-medium-emphasis mt-1"
+            class="text-body-small text-medium-emphasis mt-1"
           >
             {{ t('removalPending') }}
             <v-btn

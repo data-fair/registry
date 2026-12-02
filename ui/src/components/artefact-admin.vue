@@ -57,7 +57,7 @@
           >
             {{ artefact.scan.error || t('scanFailed') }}
           </v-alert>
-          <div class="text-caption mb-2">
+          <div class="text-body-small mb-2">
             {{ t('scanStatus', { status: t(`status.${artefact.scan.status}`) }) }}<template v-if="artefact.scan.finishedAt">
               — {{ dayjs(artefact.scan.finishedAt).format('L LT') }}
             </template>

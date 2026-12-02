@@ -8,7 +8,7 @@
   >
     <router-link
       to="/"
-      class="text-h6 text-decoration-none mx-4"
+      class="text-title-large text-decoration-none mx-4"
       style="color: inherit; white-space: nowrap; flex: 0 0 auto;"
     >
       @data-fair/registry

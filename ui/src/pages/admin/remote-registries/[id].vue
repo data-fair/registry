@@ -109,13 +109,13 @@
             class="mb-2"
             rounded
           />
-          <div class="text-body-2">
+          <div class="text-body-medium">
             {{ registry.syncProgress.done }} / {{ registry.syncProgress.total }}
             <template v-if="registry.syncProgress.currentArtefact">
               — <code>{{ registry.syncProgress.currentArtefact }}</code>
             </template>
           </div>
-          <div class="text-medium-emphasis text-body-2">
+          <div class="text-medium-emphasis text-body-medium">
             {{ t('startedAt', { time: dayjs(registry.syncProgress.startedAt).format('LT') }) }}
           </div>
         </template>
@@ -128,7 +128,7 @@
             indeterminate
             rounded
           />
-          <div class="text-body-2 text-medium-emphasis">
+          <div class="text-body-medium text-medium-emphasis">
             {{ t('syncStarting') }}
           </div>
         </template>
@@ -137,7 +137,7 @@
           <div>
             {{ t('stoppedAt', { done: registry.syncProgress.done, total: registry.syncProgress.total }) }}
           </div>
-          <div class="text-medium-emphasis text-body-2">
+          <div class="text-medium-emphasis text-body-medium">
             {{ t('startedOn', { date: dayjs(registry.syncProgress.startedAt).format('L LT') }) }}
           </div>
         </template>
@@ -177,11 +177,11 @@
         {{ t('remoteArtefacts') }}
         <span
           v-if="remoteFetch.data.value"
-          class="text-medium-emphasis text-body-2"
+          class="text-medium-emphasis text-body-medium"
         >({{ remoteFetch.data.value.count }})</span>
       </v-card-title>
       <v-card-text>
-        <v-row dense>
+        <v-row density="compact">
           <v-col
             cols="12"
             sm="6"
@@ -275,7 +275,7 @@
                   {{ t('deprecated') }}
                 </v-chip>
                 <br>
-                <span class="text-medium-emphasis text-body-2">{{ art._id }}</span>
+                <span class="text-medium-emphasis text-body-medium">{{ art._id }}</span>
               </td>
               <td>
                 <v-chip

@@ -69,7 +69,7 @@
     <v-card v-else-if="registriesFetch.data.value">
       <v-card-title class="d-flex align-center ga-2">
         {{ t('remoteRegistries') }}
-        <span class="text-medium-emphasis text-body-2">({{ registriesFetch.data.value.count }})</span>
+        <span class="text-medium-emphasis text-body-medium">({{ registriesFetch.data.value.count }})</span>
       </v-card-title>
       <v-table density="comfortable">
         <thead>
@@ -110,7 +110,7 @@
                 </v-chip>
                 <span
                   v-if="reg.syncProgress"
-                  class="text-medium-emphasis text-body-2"
+                  class="text-medium-emphasis text-body-medium"
                 >{{ reg.syncProgress.done }}/{{ reg.syncProgress.total }}</span>
               </div>
               <template v-else-if="reg.syncState === 'interrupted'">

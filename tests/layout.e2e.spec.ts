@@ -68,7 +68,7 @@ test.describe('Admin layout', () => {
     for (const id of ['#api-keys', '#access-grants', '#remote-registries']) {
       await expect(page.locator(id)).toBeVisible()
       await expect(page.locator(`${id} .text-title-large`)).not.toBeEmpty()
-      await expect(page.locator(`${id} .text-body-medium`)).not.toBeEmpty()
+      await expect(page.locator(`${id} .text-body-medium`).first()).not.toBeEmpty()
     }
   })
 
