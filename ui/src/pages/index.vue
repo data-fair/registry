@@ -24,10 +24,10 @@
           <v-text-field
             v-model="q"
             :append-inner-icon="mdiMagnify"
-            clearable
-            color="primary"
             :placeholder="t('search')"
+            color="primary"
             variant="outlined"
+            clearable
           />
         </v-col>
         <v-col
@@ -38,17 +38,17 @@
           <v-select
             :model-value="category || null"
             :items="categoryOptions"
-            clearable
             :label="t('category')"
             variant="outlined"
+            clearable
             @update:model-value="category = $event ?? ''"
           />
         </v-col>
         <v-col cols="auto">
           <v-checkbox
             v-model="showDeprecated"
-            color="primary"
             :label="t('showDeprecated')"
+            color="primary"
           />
         </v-col>
       </v-row>
@@ -129,8 +129,8 @@
               </td>
               <td>
                 <v-chip
-                  size="small"
                   :color="categoryColor(artefact.category)"
+                  size="small"
                 >
                   {{ categoryLabel(artefact.category, locale) }}
                 </v-chip>
@@ -150,15 +150,15 @@
                 <v-icon
                   v-else-if="artefact.scan?.status === 'error'"
                   :icon="mdiAlertCircle"
+                  :title="t('scanError')"
                   color="error"
                   size="small"
-                  :title="t('scanError')"
                 />
                 <v-progress-circular
                   v-else-if="artefact.scan?.status === 'pending' || artefact.scan?.status === 'running'"
-                  indeterminate
                   size="16"
                   width="2"
+                  indeterminate
                 />
                 <span
                   v-else
@@ -179,10 +179,10 @@
               >
                 <v-btn
                   :icon="mdiPencil"
-                  size="small"
-                  variant="text"
                   :title="t('edit')"
                   :to="`/artefacts/${encodeURIComponent(artefact._id)}`"
+                  size="small"
+                  variant="text"
                 />
               </td>
             </tr>
@@ -226,8 +226,8 @@
                 v-model="newKeyExpiresAt"
                 :label="t('expiresAt')"
                 variant="outlined"
-                clearable
                 prepend-icon=""
+                clearable
               />
             </v-col>
             <v-col
@@ -235,10 +235,10 @@
               class="d-flex align-center"
             >
               <v-btn
-                color="primary"
-                variant="flat"
                 :disabled="!newKeyName"
                 :loading="createAction.loading.value"
+                color="primary"
+                variant="flat"
                 @click="createAction.execute()"
               >
                 {{ t('create') }}
@@ -298,12 +298,12 @@
                 <v-btn
                   v-if="canManageKeys"
                   :icon="mdiDelete"
-                  color="error"
-                  size="small"
-                  variant="text"
                   :title="t('delete')"
                   :aria-label="t('delete')"
                   :loading="deletingKeyId === key._id"
+                  color="error"
+                  size="small"
+                  variant="text"
                   @click="deleteKey(key._id)"
                 />
               </td>

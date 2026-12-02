@@ -12,11 +12,11 @@
       <v-spacer />
       <v-btn
         v-if="canDownload"
+        :prepend-icon="mdiDownload"
+        :href="`${$apiPath}/v1/artefacts/${encodeURIComponent(artefact._id)}/download`"
         color="primary"
         variant="flat"
         size="small"
-        :prepend-icon="mdiDownload"
-        :href="`${$apiPath}/v1/artefacts/${encodeURIComponent(artefact._id)}/download`"
       >
         {{ t('download') }}
       </v-btn>
@@ -37,8 +37,8 @@
           </div>
           <v-chip
             v-if="field.chip"
-            size="small"
             :color="field.chip"
+            size="small"
           >
             {{ field.value }}
           </v-chip>

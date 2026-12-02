@@ -46,8 +46,8 @@
               v-model="newKey.expiresAt"
               :label="t('expiresAt')"
               variant="outlined"
-              clearable
               prepend-icon=""
+              clearable
             />
           </v-col>
           <v-col
@@ -55,10 +55,10 @@
             class="d-flex align-center"
           >
             <v-btn
-              color="primary"
-              variant="flat"
               :disabled="!newKey.name"
               :loading="createAction.loading.value"
+              color="primary"
+              variant="flat"
               @click="createAction.execute()"
             >
               {{ t('create') }}

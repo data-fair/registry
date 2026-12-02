@@ -19,10 +19,10 @@
               :no-data-text="t('noAccounts')"
               item-title="title"
               item-value="key"
+              variant="outlined"
               return-object
               no-filter
               clearable
-              variant="outlined"
             />
           </v-col>
           <v-col
@@ -30,10 +30,10 @@
             class="d-flex align-center"
           >
             <v-btn
-              color="primary"
-              variant="flat"
               :disabled="!selectedAccount"
               :loading="grantAction.loading.value"
+              color="primary"
+              variant="flat"
               @click="grantAction.execute()"
             >
               {{ t('grant') }}
@@ -80,8 +80,8 @@
                   >
                 </v-avatar>
                 <v-chip
-                  size="small"
                   :color="grant.account.type === 'organization' ? 'blue' : 'green'"
+                  size="small"
                 >
                   {{ t(grant.account.type === 'organization' ? 'organization' : 'user') }}
                 </v-chip>
@@ -97,12 +97,12 @@
             <td class="text-right">
               <v-btn
                 :icon="mdiDelete"
-                color="error"
-                size="small"
-                variant="text"
                 :title="t('revoke')"
                 :aria-label="t('revoke')"
                 :loading="revokingGrantId === grant._id"
+                color="error"
+                size="small"
+                variant="text"
                 @click="revokeGrant(grant._id)"
               />
             </td>

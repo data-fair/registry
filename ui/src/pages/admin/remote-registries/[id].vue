@@ -59,10 +59,10 @@
       <v-card-actions>
         <v-spacer />
         <v-btn
-          color="primary"
-          variant="flat"
           :disabled="!editName && !newApiKey"
           :loading="patchAction.loading.value"
+          color="primary"
+          variant="flat"
           @click="patchAction.execute()"
         >
           {{ t('save') }}
@@ -92,8 +92,8 @@
         </v-chip>
         <v-chip
           v-else-if="registry.lastSyncStatus"
-          size="small"
           :color="registry.lastSyncStatus === 'success' ? 'success' : 'error'"
+          size="small"
           class="ml-2"
         >
           {{ t(registry.lastSyncStatus === 'success' ? 'statusSuccess' : 'statusError') }}
@@ -105,9 +105,9 @@
             :model-value="syncPercent"
             :indeterminate="!registry.syncProgress.total"
             height="6"
-            rounded
             color="info"
             class="mb-2"
+            rounded
           />
           <div class="text-body-2">
             {{ registry.syncProgress.done }} / {{ registry.syncProgress.total }}
@@ -122,11 +122,11 @@
 
         <template v-else-if="syncRunning">
           <v-progress-linear
-            indeterminate
             height="6"
-            rounded
             color="info"
             class="mb-2"
+            indeterminate
+            rounded
           />
           <div class="text-body-2 text-medium-emphasis">
             {{ t('syncStarting') }}
@@ -160,10 +160,10 @@
       </v-card-text>
       <v-card-actions class="px-4 pb-4">
         <v-btn
-          color="primary"
-          variant="flat"
           :disabled="syncRunning"
           :loading="syncAction.loading.value"
+          color="primary"
+          variant="flat"
           @click="syncAction.execute()"
         >
           {{ t('syncNow') }}
@@ -279,8 +279,8 @@
               </td>
               <td>
                 <v-chip
-                  size="small"
                   :color="categoryColor(art.category)"
+                  size="small"
                 >
                   {{ categoryLabel(art.category, locale) }}
                 </v-chip>
@@ -292,10 +292,10 @@
                 <template v-if="isSelected(art._id)">
                   <v-progress-circular
                     v-if="syncingId === art._id"
-                    indeterminate
                     size="16"
                     width="2"
                     class="mr-1"
+                    indeterminate
                   />
                   <v-chip
                     v-if="syncingId === art._id"
@@ -328,9 +328,9 @@
                 </template>
                 <v-chip
                   v-else-if="art.local?.conflict"
+                  :title="t('conflictHint')"
                   size="small"
                   color="error"
-                  :title="t('conflictHint')"
                 >
                   {{ t('conflict') }}
                 </v-chip>
@@ -342,21 +342,21 @@
               <td class="text-right text-no-wrap">
                 <v-btn
                   v-if="isSelected(art._id)"
+                  :loading="unselectingId === art._id"
                   size="small"
                   variant="text"
                   color="error"
-                  :loading="unselectingId === art._id"
                   @click="confirmUnselectId = art._id"
                 >
                   {{ t('unselect') }}
                 </v-btn>
                 <v-btn
                   v-else
+                  :disabled="!!art.local?.conflict"
+                  :loading="selectingId === art._id"
                   size="small"
                   variant="flat"
                   color="primary"
-                  :disabled="!!art.local?.conflict"
-                  :loading="selectingId === art._id"
                   @click="selectArtefact(art._id)"
                 >
                   {{ t('mirror') }}
@@ -409,9 +409,9 @@
             {{ t('cancel') }}
           </v-btn>
           <v-btn
+            :loading="!!unselectingId"
             color="error"
             variant="flat"
-            :loading="!!unselectingId"
             @click="unselectArtefact(confirmUnselectId!)"
           >
             {{ t('unselect') }}
@@ -433,9 +433,9 @@
             {{ t('cancel') }}
           </v-btn>
           <v-btn
+            :loading="deleteAction.loading.value"
             color="error"
             variant="flat"
-            :loading="deleteAction.loading.value"
             @click="deleteAction.execute()"
           >
             {{ t('delete') }}

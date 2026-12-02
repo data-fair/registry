@@ -47,10 +47,10 @@
             class="d-flex align-center"
           >
             <v-btn
-              color="primary"
-              variant="flat"
               :disabled="!newRemote.name || !newRemote.url || !newRemote.apiKey"
               :loading="addAction.loading.value"
+              color="primary"
+              variant="flat"
               @click="addAction.execute()"
             >
               {{ t('add') }}
@@ -126,8 +126,8 @@
                 class="d-flex align-center ga-2"
               >
                 <v-chip
-                  size="small"
                   :color="reg.lastSyncStatus === 'success' ? 'success' : 'error'"
+                  size="small"
                 >
                   {{ t(reg.lastSyncStatus === 'success' ? 'statusSuccess' : 'statusError') }}
                 </v-chip>
@@ -140,22 +140,22 @@
             </td>
             <td class="text-right text-no-wrap">
               <v-btn
+                :prepend-icon="mdiCog"
+                :to="`/admin/remote-registries/${encodeURIComponent(reg._id)}`"
                 color="primary"
                 size="small"
                 variant="tonal"
-                :prepend-icon="mdiCog"
-                :to="`/admin/remote-registries/${encodeURIComponent(reg._id)}`"
               >
                 {{ t('manage') }}
               </v-btn>
               <v-btn
                 :icon="mdiDelete"
+                :title="t('delete')"
+                :aria-label="t('delete')"
                 color="error"
                 size="small"
                 variant="text"
                 class="ml-1"
-                :title="t('delete')"
-                :aria-label="t('delete')"
                 @click="confirmDeleteId = reg._id"
               />
             </td>
@@ -178,9 +178,9 @@
             {{ t('cancel') }}
           </v-btn>
           <v-btn
+            :loading="!!deletingId"
             color="error"
             variant="flat"
-            :loading="!!deletingId"
             @click="deleteRemote(confirmDeleteId!)"
           >
             {{ t('delete') }}
