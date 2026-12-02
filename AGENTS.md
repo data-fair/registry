@@ -68,6 +68,8 @@ creation, the lib-node fetch, the artefacts list page and the admin page.
 Test sub-space: the tests own the simple-directory accounts whose ids start with `test_registry_`
 (@tests/support/sd-fixtures.ts, password `passwd`, email `<id>@test.com`), seeded through simple-directory's
 test API by `tests/global-setup.ts` and, under a lock against a second concurrent run, by `tests/state-setup.ts`.
+e2e specs log in with `goToWithAuth` of `tests/fixtures/login.ts`, a thin wrapper over the shared login
+helper `@data-fair/lib-node/playwright-login.js`.
 `DELETE /api/test-env?prefix=test_<suite>_` cleans one sub-space only (400 without a valid prefix), also through
 nginx (`/registry/api/test-env`, where a dev environment of several services cleans each one):
 

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from './fixtures/login.ts'
 import FormData from 'form-data'
 import { superAdmin, axiosWithApiKey, clean } from './support/axios.ts'
 import { createTestTarball } from './support/test-tarball.ts'
@@ -54,17 +54,13 @@ test.describe('App layout (anonymous)', () => {
 })
 
 test.describe('Admin layout', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAdmin(page)
-  })
-
-  test('app bar shows the admin link', async ({ page }) => {
-    await page.goto('/registry/')
+  test('app bar shows the admin link', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/', 'test_registry_superadmin', { adminMode: true })
     await expect(page.locator('header').getByRole('link', { name: 'Administration' })).toBeVisible()
   })
 
-  test('admin page stacks the three section-tabs with titles and subtitles', { tag: '@smoke' }, async ({ page }) => {
-    await page.goto('/registry/admin')
+  test('admin page stacks the three section-tabs with titles and subtitles', { tag: '@smoke' }, async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/admin', 'test_registry_superadmin', { adminMode: true })
     for (const id of ['#api-keys', '#access-grants', '#remote-registries']) {
       await expect(page.locator(id)).toBeVisible()
       await expect(page.locator(`${id} .text-title-large`)).not.toBeEmpty()
@@ -72,13 +68,13 @@ test.describe('Admin layout', () => {
     }
   })
 
-  test('artefact detail shows inline admin editing sections', async ({ page }) => {
-    await page.goto('/registry/artefacts/' + encodeURIComponent(layoutPkgId))
+  test('artefact detail shows inline admin editing sections', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/artefacts/' + encodeURIComponent(layoutPkgId), 'test_registry_superadmin', { adminMode: true })
     await expect(page.locator('#artefact-admin')).toBeVisible()
   })
 
-  test('access grants section searches accounts and grants access', async ({ page }) => {
-    await page.goto('/registry/admin')
+  test('access grants section searches accounts and grants access', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/admin', 'test_registry_superadmin', { adminMode: true })
     const search = page.locator('#access-grants input').first()
     await search.click()
     await search.fill('Registry Test Organization')
@@ -92,19 +88,3 @@ test.describe('Admin layout', () => {
     await expect(grantsTable).toContainText('test_registry_org1')
   })
 })
-
-// Logs in as an admin (admin mode on) by replaying the simple-directory password
-// flow on the page's request context, so the browser context carries the session.
-async function loginAdmin (page: Page) {
-  const directoryUrl = `http://${process.env.DEV_HOST}:${process.env.NGINX_PORT}/simple-directory`
-  const res = await page.request.post(directoryUrl + '/api/auth/password', {
-    data: { email: 'test_registry_superadmin@test.com', password: 'passwd', adminMode: true },
-    params: { redirect: directoryUrl },
-    maxRedirects: 0
-  })
-  let callbackUrl = (await res.text()).trim()
-  if (callbackUrl.startsWith(directoryUrl + '/simple-directory')) {
-    callbackUrl = callbackUrl.replace(directoryUrl + '/simple-directory', directoryUrl)
-  }
-  await page.request.get(callbackUrl, { maxRedirects: 0 })
-}

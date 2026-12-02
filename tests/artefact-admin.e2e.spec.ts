@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect } from './fixtures/login.ts'
 import FormData from 'form-data'
 import sharp from 'sharp'
 import { superAdmin, axiosWithApiKey, clean, setArtefactOrigin } from './support/axios.ts'
@@ -38,21 +38,17 @@ test.beforeAll(async () => {
 })
 
 test.describe('Artefact admin metadata editing', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAdmin(page)
-  })
-
   // The e2e environment renders the UI in French.
-  test('existing group and documentation values are loaded into the edit form', async ({ page }) => {
-    await page.goto('/registry/artefacts/' + encodeURIComponent(pkgId))
+  test('existing group and documentation values are loaded into the edit form', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/artefacts/' + encodeURIComponent(pkgId), 'test_registry_superadmin', { adminMode: true })
     await expect(page.locator('#artefact-edit')).toBeVisible()
     await expect(page.getByLabel('Groupe - Anglais')).toHaveValue('Geo tools')
     await expect(page.getByLabel('Groupe - Français')).toHaveValue('Outils géo')
     await expect(page.getByLabel('URL de documentation')).toHaveValue('https://example.com/docs')
   })
 
-  test('editing the group and saving persists the new value', async ({ page }) => {
-    await page.goto('/registry/artefacts/' + encodeURIComponent(pkgId))
+  test('editing the group and saving persists the new value', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/artefacts/' + encodeURIComponent(pkgId), 'test_registry_superadmin', { adminMode: true })
     await expect(page.locator('#artefact-edit')).toBeVisible()
 
     const groupEn = page.getByLabel('Groupe - Anglais')
@@ -65,8 +61,8 @@ test.describe('Artefact admin metadata editing', () => {
     await expect(page.getByLabel('Groupe - Anglais')).toHaveValue('Mapping tools')
   })
 
-  test('warns before navigating away with unsaved changes', async ({ page }) => {
-    await page.goto('/registry/artefacts/' + encodeURIComponent(pkgId))
+  test('warns before navigating away with unsaved changes', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/artefacts/' + encodeURIComponent(pkgId), 'test_registry_superadmin', { adminMode: true })
     await expect(page.locator('#artefact-edit')).toBeVisible()
 
     const groupEn = page.getByLabel('Groupe - Anglais')
@@ -84,8 +80,8 @@ test.describe('Artefact admin metadata editing', () => {
     await expect(page).toHaveURL(/\/admin/)
   })
 
-  test('a picked thumbnail is staged and uploaded with the metadata save', async ({ page }) => {
-    await page.goto('/registry/artefacts/' + encodeURIComponent(pkgId))
+  test('a picked thumbnail is staged and uploaded with the metadata save', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/artefacts/' + encodeURIComponent(pkgId), 'test_registry_superadmin', { adminMode: true })
     const form = page.locator('#artefact-edit')
     await expect(form).toBeVisible()
     await expect(form.locator('img.thumbnail-preview')).toHaveCount(0)
@@ -104,12 +100,8 @@ test.describe('Artefact admin metadata editing', () => {
 })
 
 test.describe('Artefact admin metadata editing for a mirrored artefact', () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAdmin(page)
-  })
-
-  test('remote-owned metadata is read-only while local access stays editable', async ({ page }) => {
-    await page.goto('/registry/artefacts/' + encodeURIComponent(mirrorId))
+  test('remote-owned metadata is read-only while local access stays editable', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/artefacts/' + encodeURIComponent(mirrorId), 'test_registry_superadmin', { adminMode: true })
     await expect(page.locator('#artefact-edit')).toBeVisible()
 
     // Mirror notice is shown and the remote-owned metadata appears read-only.
@@ -122,8 +114,8 @@ test.describe('Artefact admin metadata editing for a mirrored artefact', () => {
     await expect(page.getByLabel('Public')).toBeEnabled()
   })
 
-  test('toggling local access and saving succeeds (only public/privateAccess are sent)', async ({ page }) => {
-    await page.goto('/registry/artefacts/' + encodeURIComponent(mirrorId))
+  test('toggling local access and saving succeeds (only public/privateAccess are sent)', async ({ page, goToWithAuth }) => {
+    await goToWithAuth('/registry/artefacts/' + encodeURIComponent(mirrorId), 'test_registry_superadmin', { adminMode: true })
     await expect(page.locator('#artefact-edit')).toBeVisible()
 
     // Before the fix the form sent the remote-owned fields too and the API
@@ -136,19 +128,3 @@ test.describe('Artefact admin metadata editing for a mirrored artefact', () => {
     await expect(page.getByLabel('Public')).toBeChecked()
   })
 })
-
-// Logs in as an admin (admin mode on) by replaying the simple-directory password
-// flow on the page's request context, so the browser context carries the session.
-async function loginAdmin (page: Page) {
-  const directoryUrl = `http://${process.env.DEV_HOST}:${process.env.NGINX_PORT}/simple-directory`
-  const res = await page.request.post(directoryUrl + '/api/auth/password', {
-    data: { email: 'test_registry_superadmin@test.com', password: 'passwd', adminMode: true },
-    params: { redirect: directoryUrl },
-    maxRedirects: 0
-  })
-  let callbackUrl = (await res.text()).trim()
-  if (callbackUrl.startsWith(directoryUrl + '/simple-directory')) {
-    callbackUrl = callbackUrl.replace(directoryUrl + '/simple-directory', directoryUrl)
-  }
-  await page.request.get(callbackUrl, { maxRedirects: 0 })
-}
