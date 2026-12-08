@@ -394,7 +394,6 @@ import { VDateInput } from 'vuetify/components/VDateInput'
 import { severityColor, worstSeverity } from '~/utils/severity'
 import { contentLocale, localized } from '~/utils/localized'
 import type { Artefact } from '#api/types'
-import { useBreadcrumbs } from '~/composables/breadcrumbs'
 
 const { t, locale } = useI18n()
 const session = useSession()
@@ -487,8 +486,8 @@ const nbPages = computed(() => {
 // Forward a breadcrumb to the integrating shell (data-fair) so the Registry tab
 // is never left with an empty trail — mirrors the count breadcrumb that the
 // processings/catalogs list pages emit.
-useBreadcrumbs().setForPage(() => [
-  { title: t('artefactsCount', artefactsFetch.data.value?.count ?? 0) }
+usePageBreadcrumbs(() => [
+  { text: t('artefactsCount', artefactsFetch.data.value?.count ?? 0) }
 ])
 
 // --- API Keys tab state ---
