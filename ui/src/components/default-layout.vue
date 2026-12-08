@@ -1,7 +1,7 @@
 <template>
   <!-- App bar with brand + breadcrumb. Hidden when embedded: an integrating
        parent frame provides its own chrome and receives the breadcrumb trail
-       via postMessage (see composables/breadcrumbs.ts). -->
+       via postMessage (lib-vue's setBreadcrumbs). -->
   <v-app-bar
     v-if="!inIframe"
     density="comfortable"
@@ -15,7 +15,7 @@
     </router-link>
     <v-breadcrumbs
       v-if="items.length"
-      :items="items as any"
+      :items="items"
       density="compact"
     />
     <v-spacer />
@@ -30,7 +30,7 @@
         {{ t('admin') }}
       </v-btn>
     </v-toolbar-items>
-    <personal-menu dark-mode-switch />
+    <df-personal-menu dark-mode-switch />
   </v-app-bar>
   <RouterView />
 </template>
@@ -46,10 +46,14 @@ fr:
 import { useI18n } from 'vue-i18n'
 import { mdiCog } from '@mdi/js'
 import inIframe from '@data-fair/frame/lib/utils/in-iframe.js'
-import personalMenu from '@data-fair/lib-vuetify/personal-menu.vue'
-import { useBreadcrumbs } from '~/composables/breadcrumbs'
+import { breadcrumbs } from '@data-fair/lib-vue/breadcrumbs.js'
 
 const { t } = useI18n()
 const session = useSession()
-const { items } = useBreadcrumbs()
+// the trail holds paths of the data-fair back-office, which embeds this UI under /admin/registry
+const items = computed(() => breadcrumbs.value.map(({ text, to }) => ({
+  title: text,
+  to: to?.replace(/^\/admin\/registry/, ''),
+  disabled: !to
+})))
 </script>

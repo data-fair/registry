@@ -84,7 +84,6 @@ fr:
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { useBreadcrumbs } from '~/composables/breadcrumbs'
 import { localized } from '~/utils/localized'
 import type { Artefact } from '#api/types'
 
@@ -97,9 +96,9 @@ const adminMode = computed(() => !!session.state.user?.adminMode)
 
 const artefact = ref<Artefact | null>(null)
 
-useBreadcrumbs().setForPage(() => [
-  { title: t('artefacts'), to: '/' },
-  { title: localized(artefact.value?.title, locale.value) || artefact.value?.name || artefactId.value, disabled: true }
+usePageBreadcrumbs(() => [
+  { text: t('artefacts'), to: '/admin/registry/' },
+  { text: localized(artefact.value?.title, locale.value) || artefact.value?.name || artefactId.value }
 ])
 const fetchLoading = ref(true)
 const hasGrant = ref(false)

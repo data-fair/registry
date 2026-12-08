@@ -21,9 +21,7 @@ import App from './App.vue'
   const localeDayjs = createLocaleDayjs(session.state.lang)
   const uiNotif = createUiNotif()
   const sessionOptions = vuetifySessionOptions(session, $cspNonce)
-  // Form fields: comfortable density and no reserved messages area unless a
-  // message shows. Applies to hand-written fields and to VJSF forms alike.
-  const fieldDefaults = { density: 'comfortable', hideDetails: 'auto' }
+  const fieldDefaults = { density: 'comfortable' }
   const vuetify = createVuetify({
     ...sessionOptions,
     defaults: {

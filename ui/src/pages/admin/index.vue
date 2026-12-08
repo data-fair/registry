@@ -1,6 +1,6 @@
 <template>
   <v-container data-iframe-height>
-    <section-tabs
+    <df-section-tabs
       v-if="$uiConfig.scanning?.enabled"
       id="vulnerabilities"
       :title="t('vulnerabilities')"
@@ -9,9 +9,9 @@
       <template #content>
         <vulnerability-section />
       </template>
-    </section-tabs>
+    </df-section-tabs>
 
-    <section-tabs
+    <df-section-tabs
       id="api-keys"
       :title="t('apiKeys')"
       :subtitle="t('apiKeysSubtitle')"
@@ -19,9 +19,9 @@
       <template #content>
         <api-keys-section />
       </template>
-    </section-tabs>
+    </df-section-tabs>
 
-    <section-tabs
+    <df-section-tabs
       id="access-grants"
       :title="t('accessGrants')"
       :subtitle="t('accessGrantsSubtitle')"
@@ -29,9 +29,9 @@
       <template #content>
         <access-grants-section />
       </template>
-    </section-tabs>
+    </df-section-tabs>
 
-    <section-tabs
+    <df-section-tabs
       id="remote-registries"
       :title="t('remoteRegistries')"
       :subtitle="t('remoteRegistriesSubtitle')"
@@ -39,7 +39,7 @@
       <template #content>
         <remote-registries-section />
       </template>
-    </section-tabs>
+    </df-section-tabs>
   </v-container>
 </template>
 
@@ -68,8 +68,6 @@ fr:
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import SectionTabs from '@data-fair/lib-vuetify/section-tabs.vue'
-import { useBreadcrumbs } from '~/composables/breadcrumbs'
 import ApiKeysSection from '~/components/admin/api-keys-section.vue'
 import AccessGrantsSection from '~/components/admin/access-grants-section.vue'
 import RemoteRegistriesSection from '~/components/admin/remote-registries-section.vue'
@@ -82,7 +80,7 @@ if (!session.state.user?.adminMode) {
   throw new Error('Admin mode required')
 }
 
-useBreadcrumbs().setForPage(() => [
-  { title: t('admin'), disabled: true }
+usePageBreadcrumbs(() => [
+  { text: t('admin') }
 ])
 </script>

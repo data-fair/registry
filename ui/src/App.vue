@@ -2,13 +2,12 @@
   <v-app>
     <v-main>
       <default-layout />
-      <ui-notif />
+      <df-ui-notif />
     </v-main>
   </v-app>
 </template>
 
 <script lang="ts" setup>
-import uiNotif from '@data-fair/lib-vuetify/ui-notif.vue'
 
 const session = useSession()
 

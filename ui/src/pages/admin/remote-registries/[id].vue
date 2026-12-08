@@ -564,7 +564,6 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import { mdiMagnify } from '@mdi/js'
-import { useBreadcrumbs } from '~/composables/breadcrumbs'
 import { useRegistrySync } from '~/composables/registry-sync'
 import { categoryColor, categoryLabel, categoryItems } from '~/utils/categories'
 import { localized } from '~/utils/localized'
@@ -621,10 +620,10 @@ const syncPercent = computed(() => {
   return Math.round((progress.done / progress.total) * 100)
 })
 
-useBreadcrumbs().setForPage(() => [
-  { title: t('admin'), to: '/admin' },
-  { title: t('remoteRegistries'), to: '/admin#remote-registries' },
-  { title: registry.value?.name || registryId.value, disabled: true }
+usePageBreadcrumbs(() => [
+  { text: t('admin'), to: '/admin/registry/admin' },
+  { text: t('remoteRegistries'), to: '/admin/registry/admin#remote-registries' },
+  { text: registry.value?.name || registryId.value }
 ])
 
 async function fetchRegistry () {
