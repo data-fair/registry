@@ -29,7 +29,7 @@
     "express": "^5.0.0",
     "helmet": "^8.1.0",
     "http-terminator": "^3.2.0",
-    "mongodb": "^6.8.0",
+    "mongodb": "^7.9.0",
     "piscina": "^4.9.4",
     "prom-client": "^15.1.3",
     "resolve-path": "^1.4.0",
