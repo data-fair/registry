@@ -38,7 +38,7 @@ Design specs and implementation plans are not kept in this repository; durable a
 
 Dev config enables npm vulnerability scanning (`api/config/development.js`), but `dev/default.env` turns it off (`SCANNING_ENABLED=false`): set it to `true` in `.env` to work on it. It shells out to the **osv-scanner v2** binary. Install it once so it's on your PATH (Linux x86_64):
 
-    OSV_VERSION=v2.7.0
+    OSV_VERSION=v2.7.1
     sudo curl -sSfL -o /usr/local/bin/osv-scanner \
       "https://github.com/google/osv-scanner/releases/download/${OSV_VERSION}/osv-scanner_linux_amd64"
     sudo chmod +x /usr/local/bin/osv-scanner
