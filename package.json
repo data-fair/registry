@@ -31,7 +31,6 @@
   "workspaces": [
     "ui",
     "api",
-    "shared",
     "lib-node"
   ],
   "author": "",
@@ -54,22 +53,20 @@
     "@types/semver": "^7.5.0",
     "commitlint": "^19.2.2",
     "dotenv": "^17.3.1",
-    "dotenv-cli": "^11.0.0",
     "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.13.0",
     "eslint-plugin-vuetify": "^2.7.3",
+    "form-data": "^4.0.6",
     "husky": "^9.1.6",
     "jose": "^4.15.9",
     "neostandard": "^0.14.1",
     "nodemon": "^3.1.14",
     "pino-pretty": "^13.2.0",
+    "tough-cookie": "^5.1.2",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@data-fair/lib-types-builder": "^1.14.7",
-    "ajv": "^8.17.1",
-    "form-data": "^4.0.6",
-    "tough-cookie": "^5.1.2"
+    "@data-fair/lib-types-builder": "^1.14.7"
   },
   "engines": {
     "node": "24"

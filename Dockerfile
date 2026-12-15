@@ -42,7 +42,6 @@ COPY --from=package-strip /app/package.json package.json
 COPY --from=package-strip /app/package-lock.json package-lock.json
 ADD ui/package.json ui/package.json
 ADD api/package.json api/package.json
-ADD shared/package.json shared/package.json
 ADD lib-node/package.json lib-node/package.json
 # full deps install used for types and ui building
 # also used to fill the npm cache for faster install of api deps
@@ -65,7 +64,6 @@ FROM installer AS ui
 COPY --from=types /app/api/config api/config
 COPY --from=types /app/api/types api/types
 COPY --from=types /app/api/doc api/doc
-ADD /shared shared
 ADD /lib-node lib-node
 ADD /api/src/config.ts api/src/config.ts
 ADD /api/src/ui-config.ts api/src/ui-config.ts
@@ -101,7 +99,6 @@ FROM native-deps AS main
 COPY --from=api-installer /app/node_modules node_modules
 COPY --from=osv-scanner /usr/local/bin/osv-scanner /usr/local/bin/osv-scanner
 ADD /api api
-ADD /shared shared
 COPY --from=types /app/api/types api/types
 COPY --from=types /app/api/doc api/doc
 COPY --from=types /app/api/config api/config
