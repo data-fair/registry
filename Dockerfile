@@ -1,5 +1,5 @@
 ##########################
-FROM node:24.22.2-alpine3.24@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85 AS base
+FROM node:24.24.0-alpine3.25@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS base
 
 # Pick up alpine security fixes released after the base image was built.
 RUN apk upgrade --no-cache
@@ -11,8 +11,9 @@ ENV NODE_ENV=production
 FROM base AS native-deps
 
 RUN apk add --no-cache openssl
-# The runtime never calls npm or corepack: drop them and the CVEs they carry.
-RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+# The runtime never calls npm, corepack or yarn: drop them and the CVEs they carry.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 ##########################
 FROM base AS package-strip
@@ -25,7 +26,7 @@ RUN jq '.version="build"' package-lock.json | sponge package-lock.json
 ##########################
 FROM base AS osv-scanner
 # Advisory npm vulnerability scanner (statically-linked Go binary; runs on musl).
-ARG OSV_SCANNER_VERSION=v2.7.0
+ARG OSV_SCANNER_VERSION=v2.7.1
 ARG TARGETARCH=amd64
 RUN apk add --no-cache curl && \
     curl -sSfL -o /usr/local/bin/osv-scanner \
@@ -42,7 +43,6 @@ COPY --from=package-strip /app/package.json package.json
 COPY --from=package-strip /app/package-lock.json package-lock.json
 ADD ui/package.json ui/package.json
 ADD api/package.json api/package.json
-ADD shared/package.json shared/package.json
 ADD lib-node/package.json lib-node/package.json
 # full deps install used for types and ui building
 # also used to fill the npm cache for faster install of api deps
@@ -65,7 +65,6 @@ FROM installer AS ui
 COPY --from=types /app/api/config api/config
 COPY --from=types /app/api/types api/types
 COPY --from=types /app/api/doc api/doc
-ADD /shared shared
 ADD /lib-node lib-node
 ADD /api/src/config.ts api/src/config.ts
 ADD /api/src/ui-config.ts api/src/ui-config.ts
@@ -101,7 +100,6 @@ FROM native-deps AS main
 COPY --from=api-installer /app/node_modules node_modules
 COPY --from=osv-scanner /usr/local/bin/osv-scanner /usr/local/bin/osv-scanner
 ADD /api api
-ADD /shared shared
 COPY --from=types /app/api/types api/types
 COPY --from=types /app/api/doc api/doc
 COPY --from=types /app/api/config api/config

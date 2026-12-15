@@ -84,7 +84,7 @@ jobs:
           name=${p%%:*}
           url=http://localhost:${p#*:}
           if ! timeout 60 bash -c "until curl -sf $url >/dev/null; do sleep 1; done"; then
-            tail -n 100 dev/logs/$name.log
+            tail -n 100 "dev/logs/$name.log"
             exit 1
           fi
           echo "$name on $url is up"
