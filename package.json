@@ -42,8 +42,8 @@
   "homepage": "https://github.com/data-fair/registry#readme",
   "devDependencies": {
     "@commitlint/config-conventional": "^19.2.2",
-    "@data-fair/lib-express": "^2.2.0",
-    "@data-fair/lib-node": "^3.1.0",
+    "@data-fair/lib-express": "^2.2.1",
+    "@data-fair/lib-node": "^4.0.0",
     "@data-fair/openapi-mcp": "^0.7.0",
     "@koumoul/vjsf-compiler": "^1.2.3",
     "@playwright/test": "^1.58.2",
@@ -66,12 +66,17 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@data-fair/lib-types-builder": "^1.14.6",
+    "@data-fair/lib-types-builder": "^1.14.7",
     "ajv": "^8.17.1",
     "form-data": "^4.0.6",
     "tough-cookie": "^5.1.2"
   },
   "engines": {
     "node": "24"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.11"
+    }
   }
 }
