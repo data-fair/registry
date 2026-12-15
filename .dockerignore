@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+ui/dts
+.env
+data
+api/data
+api/data-upstream
+api/tmp
+dev/logs
+test-results
+.git

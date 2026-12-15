@@ -26,7 +26,6 @@
     "vuetify": "^4.0.1"
   },
   "devDependencies": {
-    "@data-fair/lib-utils": "^1.15.0",
     "@intlify/unplugin-vue-i18n": "^11.2.9",
     "@types/config": "^3.3.5",
     "@vitejs/plugin-vue": "^6.0.5",
