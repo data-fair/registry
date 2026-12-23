@@ -43,7 +43,7 @@
             v-if="artefact.scan.hasInstallScripts"
             type="warning"
             density="compact"
-            variant="tonal"
+            variant="outlined"
             class="mb-2"
           >
             {{ t('hasInstallScripts') }}
@@ -52,7 +52,7 @@
             v-if="artefact.scan.status === 'error'"
             type="error"
             density="compact"
-            variant="tonal"
+            variant="outlined"
             class="mb-2"
           >
             {{ artefact.scan.error || t('scanFailed') }}
@@ -86,7 +86,7 @@
                 <td>
                   <v-chip
                     :color="sevColor(f.severity)"
-                    size="x-small"
+                    size="small"
                     label
                   >
                     {{ t(f.severity) }}
@@ -116,40 +116,24 @@
     >
       <v-card-title>{{ t('dangerZone') }}</v-card-title>
       <v-card-text>
-        <v-btn
-          :loading="deleteAction.loading.value"
-          color="error"
-          variant="flat"
-          @click="confirmDelete = true"
+        <confirm-menu
+          :action="deleteAction"
+          :title="t('confirmDeleteTitle')"
+          :text="t('confirmDeleteText', { name: artefact.name })"
+          :yes-text="t('delete')"
         >
-          {{ t('deleteArtefact') }}
-        </v-btn>
+          <template #activator="{ props }">
+            <v-btn
+              v-bind="props"
+              color="warning"
+              variant="flat"
+            >
+              {{ t('deleteArtefact') }}
+            </v-btn>
+          </template>
+        </confirm-menu>
       </v-card-text>
     </v-card>
-
-    <v-dialog
-      v-model="confirmDelete"
-      max-width="400"
-    >
-      <v-card>
-        <v-card-title>{{ t('confirmDeleteTitle') }}</v-card-title>
-        <v-card-text>{{ t('confirmDeleteText', { name: artefact.name }) }}</v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn @click="confirmDelete = false">
-            {{ t('cancel') }}
-          </v-btn>
-          <v-btn
-            :loading="deleteAction.loading.value"
-            color="error"
-            variant="flat"
-            @click="deleteAction.execute()"
-          >
-            {{ t('delete') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </div>
 </template>
 
@@ -159,7 +143,6 @@ en:
   deleteArtefact: Delete artefact
   confirmDeleteTitle: Confirm deletion
   confirmDeleteText: "Are you sure you want to delete the artefact \"{name}\" and its data?"
-  cancel: Cancel
   delete: Delete
   deleted: Artefact deleted
   scanTitle: Vulnerability scan
@@ -195,7 +178,6 @@ fr:
   deleteArtefact: Supprimer l'artefact
   confirmDeleteTitle: Confirmer la suppression
   confirmDeleteText: Voulez-vous vraiment supprimer l'artefact « {name} » et ses données ?
-  cancel: Annuler
   delete: Supprimer
   deleted: Artefact supprimé
   scanTitle: Analyse de vulnérabilités
@@ -242,8 +224,6 @@ const emit = defineEmits<{ changed: [] }>()
 const { t } = useI18n()
 const { dayjs } = useLocaleDayjs()
 const router = useRouter()
-
-const confirmDelete = ref(false)
 
 const deleteAction = useAsyncAction(
   async () => {

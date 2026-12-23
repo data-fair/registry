@@ -37,7 +37,6 @@
           </div>
           <v-chip
             v-if="field.chip"
-            :color="field.chip"
             size="small"
           >
             {{ field.value }}
@@ -84,7 +83,7 @@ fr:
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { mdiDownload } from '@mdi/js'
-import { categoryColor, categoryLabel } from '~/utils/categories'
+import { categoryLabel } from '~/utils/categories'
 import type { Artefact } from '#api/types'
 
 const { artefact, canDownload } = defineProps<{ artefact: Artefact, canDownload: boolean }>()
@@ -94,7 +93,7 @@ const { dayjs } = useLocaleDayjs()
 const session = useSession()
 const adminMode = computed(() => !!session.state.user?.adminMode)
 
-type Field = { label: string, value: string, chip?: string }
+type Field = { label: string, value: string, chip?: boolean }
 const fields = computed<Field[]>(() => {
   const out: Field[] = []
   if (artefact.format === 'npm') {
@@ -104,7 +103,7 @@ const fields = computed<Field[]>(() => {
   } else if (artefact.fileName) {
     out.push({ label: t('fileName'), value: artefact.fileName })
   }
-  out.push({ label: t('category'), value: categoryLabel(artefact.category, locale.value), chip: categoryColor(artefact.category) })
+  out.push({ label: t('category'), value: categoryLabel(artefact.category, locale.value), chip: true })
   out.push({ label: t('size'), value: typeof artefact.size === 'number' ? formatBytes(artefact.size, locale.value) : '-' })
   out.push({ label: t('dataUpdatedAt'), value: artefact.dataUpdatedAt ? dayjs(artefact.dataUpdatedAt).format('L LT') : '-' })
   // Who pushed the blob is an admin concern (api key names are internal).

@@ -66,6 +66,19 @@
       type="table-tbody"
     />
 
+    <v-alert
+      v-else-if="registriesFetch.error.value"
+      :text="getErrorMsg(registriesFetch.error.value)"
+      type="error"
+      variant="outlined"
+    />
+
+    <df-layout-empty-state
+      v-else-if="registriesFetch.data.value && !registriesFetch.data.value.results.length"
+      :icon="mdiServerNetwork"
+      :no-data-text="t('noRemotes')"
+    />
+
     <v-card v-else-if="registriesFetch.data.value">
       <v-card-title class="d-flex align-center ga-2">
         {{ t('remoteRegistries') }}
@@ -104,7 +117,7 @@
               >
                 <v-chip
                   size="small"
-                  color="info"
+                  color="primary"
                 >
                   {{ t('running') }}
                 </v-chip>
@@ -144,56 +157,43 @@
                 :to="`/admin/remote-registries/${encodeURIComponent(reg._id)}`"
                 color="primary"
                 size="small"
-                variant="tonal"
+                variant="text"
               >
                 {{ t('manage') }}
               </v-btn>
-              <v-btn
-                :icon="mdiDelete"
-                :title="t('delete')"
-                :aria-label="t('delete')"
-                color="error"
-                size="small"
-                variant="text"
-                class="ml-1"
-                @click="confirmDeleteId = reg._id"
-              />
+              <confirm-menu
+                :action="deleteAction"
+                :target="reg._id"
+                :title="t('confirmDeleteTitle')"
+                :text="t('confirmDeleteText', { name: reg.name })"
+                :yes-text="t('delete')"
+                location="start"
+              >
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    :icon="mdiDelete"
+                    :title="t('delete')"
+                    :aria-label="t('delete')"
+                    color="warning"
+                    size="small"
+                    variant="text"
+                    class="ml-1"
+                  />
+                </template>
+              </confirm-menu>
             </td>
           </tr>
         </tbody>
       </v-table>
     </v-card>
-
-    <v-dialog
-      :model-value="!!confirmDeleteId"
-      max-width="400"
-      @update:model-value="confirmDeleteId = null"
-    >
-      <v-card>
-        <v-card-title>{{ t('confirmDeleteTitle') }}</v-card-title>
-        <v-card-text>{{ t('confirmDeleteText', { name: confirmDeleteName }) }}</v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn @click="confirmDeleteId = null">
-            {{ t('cancel') }}
-          </v-btn>
-          <v-btn
-            :loading="!!deletingId"
-            color="error"
-            variant="flat"
-            @click="deleteRemote(confirmDeleteId!)"
-          >
-            {{ t('delete') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </div>
 </template>
 
 <i18n lang="yaml">
 en:
   remoteRegistries: Remote registries
+  noRemotes: No remote registry.
   addRemote: Add a remote registry
   name: Name
   url: URL
@@ -208,11 +208,11 @@ en:
   add: Add
   manage: Manage
   delete: Delete
-  cancel: Cancel
   confirmDeleteTitle: Confirm deletion
   confirmDeleteText: "Delete the remote registry \"{name}\"? The artefacts mirrored locally from it will be unlocked but not deleted."
 fr:
   remoteRegistries: Registres distants
+  noRemotes: Aucun registre distant.
   addRemote: Ajouter un registre distant
   name: Nom
   url: URL
@@ -227,28 +227,24 @@ fr:
   add: Ajouter
   manage: Gérer
   delete: Supprimer
-  cancel: Annuler
   confirmDeleteTitle: Confirmer la suppression
   confirmDeleteText: Supprimer le registre distant « {name} » ? Les artefacts mis en miroir localement depuis ce registre seront déverrouillés mais pas supprimés.
 </i18n>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiDelete, mdiCog } from '@mdi/js'
+import { mdiCog, mdiDelete, mdiServerNetwork } from '@mdi/js'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 
 const { t } = useI18n()
 const { dayjs } = useLocaleDayjs()
 
 const newRemote = ref({ name: '', url: '', apiKey: '' })
-const deletingId = ref<string | null>(null)
-const confirmDeleteId = ref<string | null>(null)
-const confirmDeleteName = computed(() =>
-  registriesFetch.data.value?.results.find(r => r._id === confirmDeleteId.value)?.name ?? confirmDeleteId.value ?? ''
-)
 
 const registriesFetch = useFetch<{ results: any[], count: number }>(
-  `${$apiPath}/v1/remote-registries`
+  `${$apiPath}/v1/remote-registries`,
+  { notifError: false }
 )
 
 const addAction = useAsyncAction(
@@ -262,16 +258,12 @@ const addAction = useAsyncAction(
   }
 )
 
-async function deleteRemote (id: string) {
-  deletingId.value = id
-  try {
+const deleteAction = useAsyncAction(
+  async (id: string) => {
     await $fetch(`/v1/remote-registries/${encodeURIComponent(id)}`, { method: 'DELETE' })
-    confirmDeleteId.value = null
     registriesFetch.refresh()
-  } finally {
-    deletingId.value = null
   }
-}
+)
 </script>
 
 <style scoped>
