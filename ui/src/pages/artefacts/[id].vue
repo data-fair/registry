@@ -1,13 +1,20 @@
 <template>
+  <df-layout-fetch-error
+    v-if="artefactFetch.error.value"
+    :error="artefactFetch.error.value"
+    :retry="artefactFetch.refresh"
+    data-iframe-height
+  />
+
   <v-container
-    v-if="artefact"
+    v-else-if="artefact"
     data-iframe-height
   >
     <!-- Mirror banner (admin) -->
     <v-alert
       v-if="adminMode && artefact.origin"
-      type="info"
-      variant="tonal"
+      color="primary"
+      variant="outlined"
       class="mb-4"
     >
       {{ t('mirroredFrom', { origin: artefact.origin }) }}
@@ -17,7 +24,7 @@
     <v-alert
       v-if="artefact.deprecated"
       type="warning"
-      variant="tonal"
+      variant="outlined"
       class="mb-4"
     >
       {{ t('deprecatedNotice') }}
@@ -26,14 +33,16 @@
     <!-- No access alert -->
     <v-alert
       v-if="!hasGrant && session.state.account"
-      type="info"
+      color="primary"
+      variant="outlined"
       class="mb-4"
     >
       {{ t('noAccessGrant') }}
     </v-alert>
     <v-alert
       v-if="!session.state.account"
-      type="info"
+      color="primary"
+      variant="outlined"
       class="mb-4"
     >
       {{ t('loginRequired') }}
@@ -49,18 +58,18 @@
     <artefact-edit
       v-if="adminMode"
       :artefact="artefact"
-      @changed="fetchArtefact"
+      @changed="artefactFetch.refresh"
     />
 
     <!-- Admin tooling (vulnerability scan, danger zone) -->
     <artefact-admin
       v-if="adminMode"
       :artefact="artefact"
-      @changed="fetchArtefact"
+      @changed="artefactFetch.refresh"
     />
   </v-container>
 
-  <v-container v-else-if="fetchLoading">
+  <v-container v-else>
     <v-skeleton-loader type="card, card, card" />
   </v-container>
 </template>
@@ -81,11 +90,11 @@ fr:
 </i18n>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import type { Artefact } from '#api/types'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { localized } from '~/utils/localized'
-import type { Artefact } from '#api/types'
 
 const { t, locale } = useI18n()
 const route = useRoute('/artefacts/[id]')
@@ -94,31 +103,19 @@ const session = useSession()
 const artefactId = computed(() => decodeURIComponent(route.params.id as string))
 const adminMode = computed(() => !!session.state.user?.adminMode)
 
-const artefact = ref<Artefact | null>(null)
+const artefactFetch = useFetch<Artefact>(
+  () => `${$apiPath}/v1/artefacts/${encodeURIComponent(artefactId.value)}`,
+  { notifError: false }
+)
+const artefact = computed(() => artefactFetch.data.value)
 
 usePageBreadcrumbs(() => [
   { text: t('artefacts'), to: '/admin/registry/' },
   { text: localized(artefact.value?.title, locale.value) || artefact.value?.name || artefactId.value }
 ])
-const fetchLoading = ref(true)
-const hasGrant = ref(false)
 
-async function fetchArtefact () {
-  fetchLoading.value = true
-  try {
-    const data = await $fetch(`/v1/artefacts/${encodeURIComponent(artefactId.value)}`)
-    artefact.value = data
-  } finally {
-    fetchLoading.value = false
-  }
+const hasGrant = ref(adminMode.value)
+if (!adminMode.value && session.state.account) {
+  $fetch('/v1/access-grants/me').then(() => { hasGrant.value = true }).catch(() => {})
 }
-
-onMounted(async () => {
-  if (session.state.user?.adminMode) {
-    hasGrant.value = true
-  } else if (session.state.account) {
-    $fetch('/v1/access-grants/me').then(() => { hasGrant.value = true }).catch(() => {})
-  }
-  await fetchArtefact()
-})
 </script>

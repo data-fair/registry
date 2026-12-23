@@ -58,6 +58,19 @@
         type="table-tbody"
       />
 
+      <df-layout-fetch-error
+        v-else-if="artefactsFetch.error.value"
+        :error="artefactsFetch.error.value"
+        :retry="artefactsFetch.refresh"
+      />
+
+      <df-layout-empty-state
+        v-else-if="artefactsFetch.data.value && !artefactsFetch.data.value.results.length"
+        :has-search="!!q || !!category"
+        :icon="mdiPackageVariantClosed"
+        :no-data-text="t('noArtefacts')"
+      />
+
       <v-card v-else-if="artefactsFetch.data.value">
         <v-card-title class="d-flex align-center ga-2">
           {{ t('artefacts') }}
@@ -110,15 +123,15 @@
                 </router-link>
                 <v-chip
                   v-if="adminMode && artefact.origin"
-                  size="x-small"
-                  color="info"
+                  size="small"
+                  color="primary"
                   class="ml-2"
                 >
                   {{ t('mirror') }}
                 </v-chip>
                 <v-chip
                   v-if="artefact.deprecated"
-                  size="x-small"
+                  size="small"
                   color="warning"
                   class="ml-2"
                 >
@@ -128,10 +141,7 @@
                 <span class="text-medium-emphasis text-body-medium">{{ artefact._id }}</span>
               </td>
               <td>
-                <v-chip
-                  :color="categoryColor(artefact.category)"
-                  size="small"
-                >
+                <v-chip size="small">
                   {{ categoryLabel(artefact.category, locale) }}
                 </v-chip>
               </td>
@@ -142,7 +152,7 @@
                 <v-chip
                   v-if="vulnChip(artefact)"
                   :color="severityColor(vulnChip(artefact)!.severity)"
-                  size="x-small"
+                  size="small"
                   label
                 >
                   {{ t(`${vulnChip(artefact)!.severity}Count`, vulnChip(artefact)!.count) }}
@@ -252,6 +262,7 @@
       <v-alert
         v-if="createdKey"
         type="success"
+        variant="outlined"
         class="mb-4"
         closable
         @click:close="createdKey = null"
@@ -269,6 +280,19 @@
       <v-skeleton-loader
         v-if="keysFetch.loading.value && !keysFetch.data.value"
         type="table-tbody"
+      />
+
+      <v-alert
+        v-else-if="keysFetch.error.value"
+        :text="getErrorMsg(keysFetch.error.value)"
+        type="error"
+        variant="outlined"
+      />
+
+      <df-layout-empty-state
+        v-else-if="keysFetch.data.value && !keysFetch.data.value.results.length"
+        :icon="mdiKeyOutline"
+        :no-data-text="t('noKeys')"
       />
 
       <v-card v-else-if="keysFetch.data.value">
@@ -295,17 +319,27 @@
               <td>{{ dayjs(key.createdAt).format('L LT') }}</td>
               <td>{{ key.expiresAt ? dayjs(key.expiresAt).format('L LT') : '—' }}</td>
               <td class="text-right">
-                <v-btn
+                <confirm-menu
                   v-if="canManageKeys"
-                  :icon="mdiDelete"
-                  :title="t('delete')"
-                  :aria-label="t('delete')"
-                  :loading="deletingKeyId === key._id"
-                  color="error"
-                  size="small"
-                  variant="text"
-                  @click="deleteKey(key._id)"
-                />
+                  :action="deleteAction"
+                  :target="key._id"
+                  :title="t('confirmDeleteTitle')"
+                  :text="t('confirmDeleteText', { name: key.name })"
+                  :yes-text="t('delete')"
+                  location="start"
+                >
+                  <template #activator="{ props }">
+                    <v-btn
+                      v-bind="props"
+                      :icon="mdiDelete"
+                      :title="t('delete')"
+                      :aria-label="t('delete')"
+                      color="warning"
+                      size="small"
+                      variant="text"
+                    />
+                  </template>
+                </confirm-menu>
               </td>
             </tr>
           </tbody>
@@ -339,6 +373,7 @@ en:
   dataUpdatedAt: Data updated
   artefacts: Artefacts
   artefactsCount: "{n} artefact | {n} artefacts"
+  noArtefacts: No artefact.
   edit: Edit
   createKey: Create read key
   keyName: Key name
@@ -346,9 +381,12 @@ en:
   keyCreated: "Key created successfully. Copy it now:"
   keyWarning: This key will not be shown again once this message is closed.
   existingKeys: Existing keys
+  noKeys: No read key.
   createdAt: Created
   expiresAt: Expires
   delete: Delete
+  confirmDeleteTitle: Delete this key?
+  confirmDeleteText: "The key \"{name}\" will be revoked: requests using it will be refused."
 fr:
   browse: Parcourir
   apiKeys: "Clés API"
@@ -372,6 +410,7 @@ fr:
   dataUpdatedAt: "Données mises à jour"
   artefacts: Artefacts
   artefactsCount: "{n} artefact | {n} artefacts"
+  noArtefacts: Aucun artefact.
   edit: Modifier
   createKey: "Créer une clé de lecture"
   keyName: "Nom de la clé"
@@ -379,21 +418,25 @@ fr:
   keyCreated: "Clé créée avec succès. Copiez-la maintenant :"
   keyWarning: Cette clé ne sera plus affichée une fois ce message fermé.
   existingKeys: "Clés existantes"
+  noKeys: Aucune clé de lecture.
   createdAt: Créée le
   expiresAt: Expiration
   delete: Supprimer
+  confirmDeleteTitle: Supprimer cette clé ?
+  confirmDeleteText: "La clé « {name} » sera révoquée : les requêtes qui l'utilisent seront refusées."
 </i18n>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import type { Artefact } from '#api/types'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiMagnify, mdiArrowUp, mdiArrowDown, mdiPencil, mdiDelete, mdiEye, mdiEyeOff, mdiAlertCircle } from '@mdi/js'
+import { mdiMagnify, mdiArrowUp, mdiArrowDown, mdiPencil, mdiDelete, mdiEye, mdiEyeOff, mdiAlertCircle, mdiKeyOutline, mdiPackageVariantClosed } from '@mdi/js'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 import { VDateInput } from 'vuetify/components/VDateInput'
 // Explicit import (rather than the src/utils auto-import) so the helpers resolve
 // reliably even before the dev server's auto-import scan picks up severity.ts.
 import { severityColor, worstSeverity } from '~/utils/severity'
 import { contentLocale, localized } from '~/utils/localized'
-import type { Artefact } from '#api/types'
 
 const { t, locale } = useI18n()
 const session = useSession()
@@ -462,6 +505,9 @@ const showDeprecated = ref(false)
 const pageSize = 20
 const page = ref(1)
 
+// a filter restarts from the first page, or a short result would look empty
+watch([q, category, showDeprecated], () => { page.value = 1 })
+
 const categoryOptions = computed(() => categoryItems(locale.value))
 
 const fetchParams = computed(() => ({
@@ -475,7 +521,7 @@ const fetchParams = computed(() => ({
 
 const artefactsFetch = useFetch<{ results: Artefact[], count: number }>(
   `${$apiPath}/v1/artefacts`,
-  { query: fetchParams }
+  { query: fetchParams, notifError: false }
 )
 
 const nbPages = computed(() => {
@@ -487,17 +533,17 @@ const nbPages = computed(() => {
 // is never left with an empty trail — mirrors the count breadcrumb that the
 // processings/catalogs list pages emit.
 usePageBreadcrumbs(() => [
-  { text: t('artefactsCount', artefactsFetch.data.value?.count ?? 0) }
+  { text: artefactsFetch.data.value ? t('artefactsCount', artefactsFetch.data.value.count) : t('artefacts') }
 ])
 
 // --- API Keys tab state ---
 const newKeyName = ref('')
 const newKeyExpiresAt = ref<Date | null>(null)
 const createdKey = ref<string | null>(null)
-const deletingKeyId = ref<string | null>(null)
 
 const keysFetch = useFetch<{ results: any[], count: number }>(
-  () => hasGrant.value ? `${$apiPath}/v1/api-keys` : null
+  () => hasGrant.value ? `${$apiPath}/v1/api-keys` : null,
+  { notifError: false }
 )
 
 const createAction = useAsyncAction(
@@ -523,15 +569,12 @@ const createAction = useAsyncAction(
   }
 )
 
-async function deleteKey (id: string) {
-  deletingKeyId.value = id
-  try {
+const deleteAction = useAsyncAction(
+  async (id: string) => {
     await $fetch(`/v1/api-keys/${id}`, { method: 'DELETE' })
     keysFetch.refresh()
-  } finally {
-    deletingKeyId.value = null
   }
-}
+)
 </script>
 
 <style scoped>

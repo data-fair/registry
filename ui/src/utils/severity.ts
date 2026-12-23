@@ -3,15 +3,13 @@ export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'unknown'
 // Most-severe first; also the iteration order for "worst severity present".
 export const SEVERITY_ORDER: Severity[] = ['critical', 'high', 'medium', 'low', 'unknown']
 
-const SEVERITY_COLORS: Record<Severity, string> = {
-  critical: 'red-darken-2',
-  high: 'red',
-  medium: 'orange',
-  low: 'grey',
-  unknown: 'grey-lighten-1'
+// theme colours only: the named Vuetify palette is not in the build
+const SEVERITY_COLORS: Partial<Record<Severity, string>> = {
+  critical: 'error',
+  high: 'warning'
 }
 
-export const severityColor = (s: string): string => SEVERITY_COLORS[s as Severity] ?? 'grey'
+export const severityColor = (s: string): string | undefined => SEVERITY_COLORS[s as Severity]
 
 export type ScanSummary = { critical?: number, high?: number, medium?: number, low?: number, unknown?: number, total?: number }
 

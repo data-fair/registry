@@ -37,7 +37,7 @@
           <v-btn
             v-if="artefact.thumbnail && !removeThumbnail"
             :disabled="!!thumbnailFile"
-            color="error"
+            color="warning"
             variant="text"
             size="small"
             class="mt-1"
@@ -67,8 +67,8 @@
       <template v-if="isMirror">
         <v-alert
           :text="t('mirroredNotice')"
-          type="info"
-          variant="tonal"
+          color="primary"
+          variant="outlined"
           density="compact"
           class="mb-4"
         />

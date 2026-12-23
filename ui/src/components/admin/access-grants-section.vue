@@ -49,6 +49,19 @@
       type="table-tbody"
     />
 
+    <v-alert
+      v-else-if="grantsFetch.error.value"
+      :text="getErrorMsg(grantsFetch.error.value)"
+      type="error"
+      variant="outlined"
+    />
+
+    <df-layout-empty-state
+      v-else-if="grantsFetch.data.value && !grantsFetch.data.value.results.length"
+      :icon="mdiAccountKeyOutline"
+      :no-data-text="t('noGrants')"
+    />
+
     <v-card v-else-if="grantsFetch.data.value">
       <v-card-title class="d-flex align-center ga-2">
         {{ t('existingGrants') }}
@@ -79,10 +92,7 @@
                     height="28"
                   >
                 </v-avatar>
-                <v-chip
-                  :color="grant.account.type === 'organization' ? 'blue' : 'green'"
-                  size="small"
-                >
+                <v-chip size="small">
                   {{ t(grant.account.type === 'organization' ? 'organization' : 'user') }}
                 </v-chip>
                 <span>{{ grant.account.name || grant.account.id }}</span>
@@ -95,16 +105,26 @@
             <td>{{ grant.grantedBy.name || grant.grantedBy.id }}</td>
             <td>{{ dayjs(grant.grantedAt).format('L LT') }}</td>
             <td class="text-right">
-              <v-btn
-                :icon="mdiDelete"
-                :title="t('revoke')"
-                :aria-label="t('revoke')"
-                :loading="revokingGrantId === grant._id"
-                color="error"
-                size="small"
-                variant="text"
-                @click="revokeGrant(grant._id)"
-              />
+              <confirm-menu
+                :action="revokeAction"
+                :target="grant._id"
+                :title="t('confirmRevokeTitle')"
+                :text="t('confirmRevokeText', { name: grant.account.name || grant.account.id })"
+                :yes-text="t('revoke')"
+                location="start"
+              >
+                <template #activator="{ props }">
+                  <v-btn
+                    v-bind="props"
+                    :icon="mdiDelete"
+                    :title="t('revoke')"
+                    :aria-label="t('revoke')"
+                    color="warning"
+                    size="small"
+                    variant="text"
+                  />
+                </template>
+              </confirm-menu>
             </td>
           </tr>
         </tbody>
@@ -120,38 +140,43 @@ en:
   noAccounts: No account found
   grant: Grant
   existingGrants: Existing grants
+  noGrants: No access granted.
   account: Account
   grantedBy: Granted by
   grantedAt: Granted
   organization: Organization
   user: User
   revoke: Revoke
+  confirmRevokeTitle: Revoke this access?
+  confirmRevokeText: "\"{name}\" will no longer be able to download artefacts."
 fr:
   grantAccess: Accorder l'accès
   searchAccount: Rechercher un compte
   noAccounts: Aucun compte trouvé
   grant: Accorder
   existingGrants: Accès accordés
+  noGrants: Aucun accès accordé.
   account: Compte
   grantedBy: Accordé par
   grantedAt: Accordé le
   organization: Organisation
   user: Utilisateur
   revoke: Révoquer
+  confirmRevokeTitle: Révoquer cet accès ?
+  confirmRevokeText: "« {name} » ne pourra plus télécharger d'artefacts."
 </i18n>
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiDelete } from '@mdi/js'
+import { mdiAccountKeyOutline, mdiDelete } from '@mdi/js'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 import { $sdUrl } from '~/context'
 
 type AccountItem = { type: string, id: string, name: string, title: string, key: string }
 
 const { t } = useI18n()
 const { dayjs } = useLocaleDayjs()
-
-const revokingGrantId = ref<string | null>(null)
 
 // --- account search (simple-directory, same endpoint as the privateAccess form) ---
 const selectedAccount = ref<AccountItem | null>(null)
@@ -195,7 +220,8 @@ const accountItemProps = (item: AccountItem) => ({
 })
 
 const grantsFetch = useFetch<{ results: any[], count: number }>(
-  `${$apiPath}/v1/access-grants`
+  `${$apiPath}/v1/access-grants`,
+  { notifError: false }
 )
 
 const grantAction = useAsyncAction(
@@ -217,13 +243,10 @@ const grantAction = useAsyncAction(
   }
 )
 
-async function revokeGrant (id: string) {
-  revokingGrantId.value = id
-  try {
+const revokeAction = useAsyncAction(
+  async (id: string) => {
     await $fetch(`/v1/access-grants/${id}`, { method: 'DELETE' })
     grantsFetch.refresh()
-  } finally {
-    revokingGrantId.value = null
   }
-}
+)
 </script>

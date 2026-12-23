@@ -30,6 +30,16 @@ test.describe('App layout (anonymous)', () => {
     await expect(page.getByText(layoutPkgId).first()).toBeVisible()
   })
 
+  test('a list that cannot be loaded shows the error, then the artefacts after a retry', async ({ page }) => {
+    const list = /\/registry\/api\/v1\/artefacts\?/
+    await page.route(list, route => route.fulfill({ status: 500, contentType: 'text/plain', body: 'list failure' }))
+    await page.goto('/registry/')
+    await expect(page.getByText('list failure')).toBeVisible()
+    await page.unroute(list)
+    await page.getByRole('button', { name: 'Réessayer' }).click()
+    await expect(page.getByText(layoutPkgId).first()).toBeVisible()
+  })
+
   test('artefact detail shows two-level breadcrumbs and first crumb navigates home', async ({ page }) => {
     await page.goto('/registry/artefacts/' + encodeURIComponent(layoutPkgId))
     const crumbs = page.locator('.v-breadcrumbs .v-breadcrumbs-item')
@@ -85,6 +95,11 @@ test.describe('Admin layout', () => {
 
     const grantsTable = page.locator('#access-grants table')
     await expect(grantsTable).toContainText('Registry Test Organization 1')
+    await expect(grantsTable).toContainText('test_registry_org1')
+
+    await grantsTable.getByRole('button', { name: 'Révoquer' }).first().click()
+    const confirm = page.locator('.v-overlay__content').filter({ hasText: 'Révoquer cet accès ?' })
+    await confirm.getByRole('button', { name: 'Annuler' }).click()
     await expect(grantsTable).toContainText('test_registry_org1')
   })
 })

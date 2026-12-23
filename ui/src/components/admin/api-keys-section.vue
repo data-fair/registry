@@ -72,6 +72,7 @@
     <v-alert
       v-if="createdKey"
       type="success"
+      variant="outlined"
       class="mb-4"
       closable
       @click:close="createdKey = null"
@@ -89,6 +90,19 @@
     <v-skeleton-loader
       v-if="keysFetch.loading.value && !keysFetch.data.value"
       type="table-tbody"
+    />
+
+    <v-alert
+      v-else-if="keysFetch.error.value"
+      :text="getErrorMsg(keysFetch.error.value)"
+      type="error"
+      variant="outlined"
+    />
+
+    <df-layout-empty-state
+      v-else-if="keysFetch.data.value && !keysFetch.data.value.results.length"
+      :icon="mdiKeyOutline"
+      :no-data-text="t('noKeys')"
     />
 
     <v-card v-else-if="keysFetch.data.value">
@@ -125,8 +139,12 @@
             <td>{{ key.expiresAt ? dayjs(key.expiresAt).format('L LT') : '—' }}</td>
             <td>{{ key.lastUsedAt ? dayjs(key.lastUsedAt).format('L LT') : t('never') }}</td>
             <td class="text-right">
-              <v-menu
-                :close-on-content-click="false"
+              <confirm-menu
+                :action="deleteAction"
+                :target="key._id"
+                :title="t('confirmDeleteTitle')"
+                :text="t('confirmDeleteText', { name: key.name })"
+                :yes-text="t('delete')"
                 location="start"
               >
                 <template #activator="{ props }">
@@ -135,34 +153,12 @@
                     :icon="mdiDelete"
                     :title="t('delete')"
                     :aria-label="t('delete')"
-                    color="error"
+                    color="warning"
                     size="small"
                     variant="text"
                   />
                 </template>
-                <template #default="{ isActive }">
-                  <v-card
-                    :title="t('confirmDeleteTitle')"
-                    :text="t('confirmDeleteText', { name: key.name })"
-                    border
-                  >
-                    <v-card-actions>
-                      <v-spacer />
-                      <v-btn @click="isActive.value = false">
-                        {{ t('cancel') }}
-                      </v-btn>
-                      <v-btn
-                        :loading="deleteAction.loading.value"
-                        color="error"
-                        variant="flat"
-                        @click="deleteAction.execute(key._id).then(() => { isActive.value = false })"
-                      >
-                        {{ t('delete') }}
-                      </v-btn>
-                    </v-card-actions>
-                  </v-card>
-                </template>
-              </v-menu>
+              </confirm-menu>
             </td>
           </tr>
         </tbody>
@@ -181,6 +177,7 @@ en:
   keyCreated: "Key created successfully. Copy it now:"
   keyWarning: This key will not be shown again once this message is closed.
   existingKeys: Existing keys
+  noKeys: No upload key.
   prefix: Prefix
   createdBy: Created by
   createdAt: Created
@@ -188,7 +185,6 @@ en:
   lastUsedAt: Last used
   never: Never
   delete: Delete
-  cancel: Cancel
   confirmDeleteTitle: Delete this key?
   confirmDeleteText: "The key \"{name}\" will be revoked: uploads using it will be refused."
 fr:
@@ -200,6 +196,7 @@ fr:
   keyCreated: "Clé créée avec succès. Copiez-la maintenant :"
   keyWarning: Cette clé ne sera plus affichée une fois ce message fermé.
   existingKeys: Clés existantes
+  noKeys: Aucune clé de téléversement.
   prefix: Préfixe
   createdBy: Créée par
   createdAt: Créée le
@@ -207,7 +204,6 @@ fr:
   lastUsedAt: Dernière utilisation
   never: Jamais
   delete: Supprimer
-  cancel: Annuler
   confirmDeleteTitle: Supprimer cette clé ?
   confirmDeleteText: "La clé « {name} » sera révoquée : les téléversements qui l'utilisent seront refusés."
 </i18n>
@@ -215,7 +211,8 @@ fr:
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { mdiDelete } from '@mdi/js'
+import { mdiDelete, mdiKeyOutline } from '@mdi/js'
+import { getErrorMsg } from '@data-fair/lib-vue/ui-notif.js'
 import { VDateInput } from 'vuetify/components/VDateInput'
 import { categoryItems as buildCategoryItems, categoryLabel } from '~/utils/categories'
 
@@ -234,7 +231,8 @@ const newKey = ref<NewKey>({ name: '', allowedCategory: null, allowedNamePrefix:
 const createdKey = ref<string | null>(null)
 
 const keysFetch = useFetch<{ results: any[], count: number }>(
-  `${$apiPath}/v1/api-keys?type=upload`
+  `${$apiPath}/v1/api-keys?type=upload`,
+  { notifError: false }
 )
 
 const createAction = useAsyncAction(
